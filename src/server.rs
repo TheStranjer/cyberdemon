@@ -46,6 +46,7 @@ impl Cyberdemon {
         router.merge(Self::defs_router());
         router.merge(Self::dialogue_router());
         router.merge(Self::engines_router());
+        router.merge(Self::engine_check_router());
         router.merge(Self::edit_geometry_router());
         router.merge(Self::edit_linedefs_router());
         router.merge(Self::edit_sectors_router());

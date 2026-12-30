@@ -156,6 +156,7 @@ know yet.
 | `get_thing_types`           | defs          | `reference/defs.md`        |
 | `get_dialogue`              | dialogue      | `reference/dialogue.md`   |
 | `set_dialogue`              | dialogue      | `reference/dialogue.md`   |
+| `check_with_engine`         | engine_check  | `reference/engine-run.md`  |
 | `list_engines`              | engines       | `reference/engines.md`     |
 | `set_engine`                | engines       | `reference/engines.md`     |
 | `delete_geometry`           | edit_geometry | `reference/geometry.md`    |

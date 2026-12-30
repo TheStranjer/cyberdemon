@@ -297,6 +297,12 @@ src/
                   timeout and the `stop_when` line trigger both killed
                   with SIGKILL, then the child reaped; never holds the
                   session lock, never writes stdout.
+                  `launcher/stage.rs` the shared file staging engine
+                  runs hand: the working archive serialized to
+                  `<WorkDir>/project.wad` (`to_bytes`; the original
+                  files never written) and the load-order file list —
+                  the resource layers, then `project.wad` when it holds
+                  lumps.
                   `launcher/tests.rs` the pure tests (the variable
                   names, the search, `uzdoom_base`, `WorkDir`, the cap
                   and the stripper) plus the `/bin/sh` script process
@@ -735,6 +741,18 @@ src/
                   sources (skipped when the session defines none) —
                   with the pure decisions in `dialogue/plan.rs` and the
                   group's unit tests in `dialogue/tests.rs`,
+                  `tools/engine_check.rs` is the `engine_check` group:
+                  `check_with_engine`, the optional compile of the
+                  project's scripts and definitions in the user's own
+                  UZDoom — the `Launcher` guard and the session snapshot
+                  under the lock, the staged `-norun -errorlog` run
+                  outside it over `launcher/stage.rs`, and the report
+                  fold (`ok` = exit 57 and no errors, the capped message
+                  lists, the log tail and the fix-and-recheck steps) —
+                  over `engine_check/parse.rs` (the pure output parser
+                  for both message forms, the PK3 inner path and the
+                  duplicate merge) with the group's unit tests in
+                  `engine_check/tests.rs`,
                   `tools/edit_things.rs` with
                   `edit_things/edit.rs` (the `edit_thing` request, report,
                   flag plan and edit steps, whose unit tests are
@@ -1815,8 +1833,8 @@ tests/
                     node-lump `PWAD` and the conversion-fixture `PWAD`) and
                     fixtures/features.rs (the door-wardrobe `IWAD`);
                     one test module per tool group (server, assets,
-                    session, save, batch, defs, dialogue, engines, lumps,
-                    map_edit,
+                    session, save, batch, defs, dialogue, engine_check,
+                    engines, lumps, map_edit,
                     maps, edit_*, features, graphics, imports, inspect,
                     nodes, palette, patches, plan, playability, query,
                     render, scripts, sketch, themes, validate) with the
@@ -1935,7 +1953,13 @@ tests/
                     `defs/specials.rs` (the linedef special tables with their
                     generalized decoding and `family` override) and
                     `defs/sectors.rs` (the sector type tables with their Boom
-                    decoding), the `engines` group's tests in `engines.rs`
+                    decoding), the `engine_check` group's tests in
+                    `engine_check.rs` (the capability refusal with the
+                    set_engine hint, the per-call engine override, the
+                    no-`IWAD` refusal and the timeout range — all
+                    landing before any program lookup, so they pass
+                    whether or not a real `uzdoom` is installed), the
+                    `engines` group's tests in `engines.rs`
                     (the registry listing with its inherited rows, the
                     vanilla default and switch, the unknown-name refusal, the
                     survival across an undo and a fresh archive, and the

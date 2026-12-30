@@ -1,0 +1,54 @@
+field	type	default	note
+alpha	float	1.0	transparency factor; 1.0 is fully opaque
+arg0str	string	-	a named script in place of arg0
+arg1str	string	-	-
+class10	bool	-	-
+class11	bool	-	-
+class12	bool	-	-
+class13	bool	-	-
+class14	bool	-	-
+class15	bool	-	-
+class16	bool	-	-
+class4	bool	-	-
+class5	bool	-	-
+class6	bool	-	-
+class7	bool	-	-
+class8	bool	-	-
+class9	bool	-	-
+conversation	int	-	-
+countsecret	bool	-	-
+fillcolor	color	-	-
+floatbobphase	int	-	phase offset of the float/bob animation
+friendlyseeblocks	int	-	-
+gravity	float	1.0	gravity multiplier; a negative value is its absolute value
+health	float	1.0	health multiplier; a negative value is its absolute value
+light_dontlightactors	bool	-	-
+light_dontlightmap	bool	-	-
+light_linearity	float	-	-
+light_noshadowmap	bool	-	-
+light_softshadowradius	int	-	-
+lm_ao	int	-	-
+lm_bounce	int	-	-
+lm_dynamic	int	-	-
+lm_sampledist	int	-	-
+lm_suncolor	int	-	-
+lm_sunintensity	float	-	-
+nocount	bool	-	-
+pitch	int	-	-
+renderstyle	enum:none|normal|fuzzy|soultrans|optfuzzy|stencil|addstencil|translucent|add|additive|shaded|addshaded|translucentstencil|shadow|subtract|subtractive|colorblend|coloradd|multiply	-	sprite render style
+roll	int	-	-
+scale	float	-	uniform scale factor
+scalex	float	-	horizontal scale factor
+scaley	float	-	vertical scale factor
+score	int	-	-
+skill10	bool	-	-
+skill11	bool	-	-
+skill12	bool	-	-
+skill13	bool	-	-
+skill14	bool	-	-
+skill15	bool	-	-
+skill16	bool	-	-
+skill6	bool	-	-
+skill7	bool	-	-
+skill8	bool	-	-
+skill9	bool	-	-

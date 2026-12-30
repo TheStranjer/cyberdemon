@@ -1120,7 +1120,8 @@ src/
                   sprite pass);
   wad.rs          WAD format core module root: lump names and the well-known
                   name constants, byte access, the in-memory archive, the map
-                  module tree and the texture definition codecs.
+                  module tree, the texture definition codecs and the pure
+                  `ZIP`/`PK3` reader.
   wad/            Format building blocks (no MCP concerns): `wad/name.rs` the
                   eight-byte uppercase `LumpName` with glob matching,
                   `wad/lumps.rs` the well-known `LumpName` constants
@@ -1191,7 +1192,18 @@ src/
                   `wad/textures.rs` the `PNAMES` and `TEXTURE1`/`TEXTURE2`
                   codecs: patch-name index, texture records with
                   `Doom`/`Strife` layout detection and patch-reference
-                  renumbering, and `wad/udmf.rs` the `UDMF` `TEXTMAP`
+                  renumbering, `wad/zip.rs` the pure `ZIP`/`PK3` reader's
+                  root: the `ZipEntry` type, the entry-count and
+                  uncompressed-size limits and the re-exports of `read_zip`
+                  and `is_zip`, over `zip/read.rs` (the backwards
+                  end-of-central-directory scan, the central and local
+                  header walk taking the sizes and `CRC` from the central
+                  header, the stored and `deflate` decodings capped at the
+                  declared size plus one, and the path rules) and its tests
+                  `zip/tests.rs` (the hand-built archives: stored,
+                  deflated, commented, data-descriptor, directory,
+                  backslash, duplicate and lossy-name cases, and every
+                  refusal), and `wad/udmf.rs` the `UDMF` `TEXTMAP`
                   grammar's root: the constants, `UdmfValue`, `UdmfBlock`
                   and `UdmfDoc`, the `parse_udmf`, `write_udmf`,
                   `leading_namespace`, `decimal_to_rounded_int` and

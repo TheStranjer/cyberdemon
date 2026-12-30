@@ -1,0 +1,107 @@
+field	type	default	note
+alphaceiling	float	1.0	transparency of the portal plane and 3D floors
+alphafloor	float	1.0	transparency of the portal plane and 3D floors
+ceiling_reflect	float	-	ceiling reflectiveness, 0.0..1.0
+ceilingglowcolor	color	-	ceiling glow color; -1 turns off a glow the flat would give
+ceilingglowheight	float	-	height of the ceiling glow
+ceilingplane_a	float	-	ceiling plane equation; all four or none, unit normal; use add_slope
+ceilingplane_b	float	-	ceiling plane equation; all four or none, unit normal; use add_slope
+ceilingplane_c	float	-	ceiling plane equation; all four or none, unit normal; use add_slope
+ceilingplane_d	float	-	ceiling plane equation; all four or none, unit normal; use add_slope
+ceilingterrain	string	-	ceiling terrain name from the TERRAIN lump
+color_ceiling	color	-	material color of the ceiling
+color_floor	color	-	material color of the floor
+color_sprites	color	-	material color of the sprites
+color_wallbottom	color	-	material color of the bottom of the sector's sidedefs
+color_walltop	color	-	material color of the top of the sector's sidedefs
+coloradd_ceiling	color	-	additive material color of the ceiling
+coloradd_floor	color	-	additive material color of the floor
+coloradd_sprites	color	-	additive material color of the sprites
+coloradd_walls	color	-	additive material color of the walls
+colorization_ceiling	string	-	colorization name for the ceiling texture
+colorization_floor	string	-	colorization name for the floor texture
+colormap	string	-	legacy colormap name
+damageamount	int	0	damage amount; a negative value heals
+damagehazard	bool	-	-
+damageinterval	int	32	tics between damage applications
+damageterraineffect	bool	-	-
+damagetype	string	-	sector damage type
+desaturation	float	-	color desaturation, 0.0..1.0
+dropactors	bool	-	-
+fadecolor	color	-	fog color; 0 = fade to black
+floor_reflect	float	-	floor reflectiveness, 0.0..1.0
+floorglowcolor	color	-	floor glow color; -1 turns off a glow the flat would give
+floorglowheight	float	-	height of the floor glow
+floorplane_a	float	-	floor plane equation; all four or none, unit normal; use add_slope
+floorplane_b	float	-	floor plane equation; all four or none, unit normal; use add_slope
+floorplane_c	float	-	floor plane equation; all four or none, unit normal; use add_slope
+floorplane_d	float	-	floor plane equation; all four or none, unit normal; use add_slope
+floorterrain	string	-	floor terrain name from the TERRAIN lump
+fogdensity	int	0	explicit fog density; 0 = automatic
+frictionfactor	float	-	friction factor, 0..1
+gravity	float	1.0	-
+harminair	bool	-	-
+health3d	int	-	hitpoints of the sector's 3D floors
+health3dgroup	int	-	-
+healthceiling	int	-	hitpoints of the sector's ceiling
+healthceilinggroup	int	-	-
+healthfloor	int	-	hitpoints of the sector's floor
+healthfloorgroup	int	-	-
+hidden	bool	-	-
+hurtmonsters	bool	-	-
+leakiness	int	-	chance to hurt through a radiation suit, 0..256
+lightceiling	int	-	added to lightlevel unless lightceilingabsolute is set
+lightceilingabsolute	bool	-	-
+lightcolor	color	0xFFFFFF	sector light color
+lightfloor	int	-	added to lightlevel unless lightfloorabsolute is set
+lightfloorabsolute	bool	-	-
+lm_dynamic	bool	-	-
+lm_sampledist_ceiling	int	-	-
+lm_sampledist_floor	int	-	-
+moreids	string	-	extra sector tags, space separated
+movefactor	float	-	movement acceleration factor
+noattack	bool	-	-
+nofallingdamage	bool	-	-
+norespawn	bool	-	-
+noskywalls	bool	-	-
+portal_ceil_blocksound	bool	-	-
+portal_ceil_disabled	bool	-	-
+portal_ceil_nopass	bool	-	-
+portal_ceil_norender	bool	-	-
+portal_ceil_overlaytype	enum:translucent|additive	-	-
+portal_ceil_useglobaltex	bool	-	-
+portal_floor_blocksound	bool	-	-
+portal_floor_disabled	bool	-	-
+portal_floor_nopass	bool	-	-
+portal_floor_norender	bool	-	-
+portal_floor_overlaytype	enum:translucent|additive	-	-
+portal_floor_useglobaltex	bool	-	-
+renderstyleceiling	enum:translucent|add	-	ceiling plane render style
+renderstylefloor	enum:translucent|add	-	floor plane render style
+rotationceiling	angle	-	rotation of the ceiling texture
+rotationfloor	angle	-	rotation of the floor texture
+scrollceilingmode	int	-	ceiling scroll modes: 1 texture, 2 static objects, 4 players, 8 monsters; 15 = all
+scrollfloormode	int	-	floor scroll modes: 1 texture, 2 static objects, 4 players, 8 monsters; 15 = all
+silent	bool	-	-
+skyceiling	texture	-	per-sector upper sky
+skyceiling2	texture	-	secondary per-sector upper sky
+skyfloor	texture	-	per-sector lower sky
+skyfloor2	texture	-	secondary per-sector lower sky
+soundsequence	string	-	sound sequence played when the sector moves
+thrustgroup	int	-	actors thrust at: 1 static objects, 2 players, 4 monsters, 8 projectiles
+thrustlocation	int	-	where actors get thrust: 1 on the floor, 2 airborne, 4 on the ceiling
+waterzone	bool	-	-
+xpanningceiling	float	-	-
+xpanningfloor	float	-	-
+xscaleceiling	float	1.0	-
+xscalefloor	float	1.0	-
+xscrollceiling	float	-	ceiling scroll X speed; needs scrollceilingmode
+xscrollfloor	float	-	floor scroll X speed; needs scrollfloormode
+xthrust	float	-	thrust applied to actors, X magnitude
+ypanningceiling	float	-	-
+ypanningfloor	float	-	-
+yscaleceiling	float	1.0	-
+yscalefloor	float	1.0	-
+yscrollceiling	float	-	ceiling scroll Y speed; needs scrollceilingmode
+yscrollfloor	float	-	floor scroll Y speed; needs scrollfloormode
+ythrust	float	-	thrust applied to actors, Y magnitude

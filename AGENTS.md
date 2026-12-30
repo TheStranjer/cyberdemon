@@ -265,13 +265,19 @@ src/
                   `data/engines/uzdoom/fields_*.tsv` tables behind
                   `LazyLock`, the lineage-walking `field`/`fields`
                   lookups and the `user_` field rule) on `fields/value.rs`
-                  (the JSON <-> UDMF text converters `to_udmf`/`to_json`)
+                  (the JSON <-> UDMF text converters `to_udmf`/`to_json`,
+                  the color type also taking the glow `-1` off value)
                   with that group's unit tests in `fields/tests.rs` (the
-                  tables parsing sorted and unique, the model-owned names,
-                  both conversion directions per type, the `user_` rule,
-                  the case-insensitive lookup, vanilla's empty tables and
-                  the broken-table report), and `engine/tests.rs` (the
-                  name round-trips through `parse_named`, the inheritance
+                  thing, linedef and vertex tables parsing sorted and
+                  unique, the model-owned names, both conversion
+                  directions per type, the `user_` rule, the
+                  case-insensitive lookup, vanilla's empty tables and the
+                  broken-table report) plus `fields/tests/tables.rs` (the
+                  sidedef and sector tables parsing sorted and unique,
+                  the per-tier and plane-equation expansions, the glow
+                  `-1`, the 64 KiB budget and the exact row counts), and
+                  `engine/tests.rs` (the name round-trips through
+                  `parse_named`, the inheritance
                   reads, the lineage order and its repeat guard, and the
                   profile table's shape).
   launcher.rs     External engine launcher core: finding the port's
@@ -1747,8 +1753,9 @@ data/
                   line-oriented DeHackEd/BEX patch parser and editor behind
                   the scripts tools.
   engines/        Per-engine data tables under `data/engines/<name>/`:
-                  `engines/uzdoom/fields_thing.tsv`, `fields_linedef.tsv`
-                  and `fields_vertex.tsv` are the UDMF field schema
+                  `engines/uzdoom/fields_thing.tsv`, `fields_linedef.tsv`,
+                  `fields_vertex.tsv`, `fields_sidedef.tsv` and
+                  `fields_sector.tsv` are the UDMF field schema
                   tables (`field type default note`, `-` for no default
                   or note), read by `src/engine/fields.rs`;
                   `engines/uzdoom/specials.tsv` is the UZDoom linedef-

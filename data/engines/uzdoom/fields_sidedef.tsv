@@ -1,0 +1,71 @@
+field	type	default	note
+alpha	float	1.0	transparency of the middle texture
+blockrendering	bool	-	clips the world beyond this side like a one-sided line does
+clampgradient_bottom	bool	-	-
+clampgradient_mid	bool	-	-
+clampgradient_top	bool	-	-
+clipmidtex	bool	-	-
+coloradd_bottom	color	-	additive material color of the bottom section
+coloradd_mid	color	-	additive material color of the middle section
+coloradd_top	color	-	additive material color of the top section
+colorization_bottom	string	-	GLDEFS colorization name
+colorization_mid	string	-	GLDEFS colorization name
+colorization_top	string	-	GLDEFS colorization name
+flipgradient_bottom	bool	-	-
+flipgradient_mid	bool	-	-
+flipgradient_top	bool	-	-
+light	int	-	added to the sector light unless lightabsolute is set
+light_bottom	int	-	added to the sector light unless lightabsolute_bottom is set
+light_mid	int	-	added to the sector light unless lightabsolute_mid is set
+light_top	int	-	added to the sector light unless lightabsolute_top is set
+lightabsolute	bool	-	-
+lightabsolute_bottom	bool	-	-
+lightabsolute_mid	bool	-	-
+lightabsolute_top	bool	-	-
+lightfog	bool	-	-
+lm_sampledist	int	-	-
+lm_sampledist_bot	int	-	-
+lm_sampledist_mid	int	-	-
+lm_sampledist_top	int	-	-
+lowercolor_bottom	color	-	wall gradient bottom color; needs useowncolors_bottom
+lowercolor_mid	color	-	wall gradient bottom color; needs useowncolors_mid
+lowercolor_top	color	-	wall gradient bottom color; needs useowncolors_top
+nodecals	bool	-	-
+nofakecontrast	bool	-	-
+nogradient_bottom	bool	-	-
+nogradient_mid	bool	-	-
+nogradient_top	bool	-	-
+offsetx_bottom	float	-	added to the shared sidedef offset
+offsetx_mid	float	-	added to the shared sidedef offset
+offsetx_top	float	-	added to the shared sidedef offset
+offsety_bottom	float	-	added to the shared sidedef offset
+offsety_mid	float	-	added to the shared sidedef offset
+offsety_top	float	-	added to the shared sidedef offset
+scalex_bottom	float	1.0	horizontal texture scale; a bigger number makes the texture smaller
+scalex_mid	float	1.0	horizontal texture scale; a bigger number makes the texture smaller
+scalex_top	float	1.0	horizontal texture scale; a bigger number makes the texture smaller
+scaley_bottom	float	1.0	vertical texture scale; a bigger number makes the texture smaller
+scaley_mid	float	1.0	vertical texture scale; a bigger number makes the texture smaller
+scaley_top	float	1.0	vertical texture scale; a bigger number makes the texture smaller
+skew_bottom	int	-	slants the texture along a slope
+skew_middle	int	-	slants the texture along a slope
+skew_top	int	-	slants the texture along a slope
+smoothlighting	bool	-	-
+uppercolor_bottom	color	-	wall gradient top color; needs useowncolors_bottom
+uppercolor_mid	color	-	wall gradient top color; needs useowncolors_mid
+uppercolor_top	color	-	wall gradient top color; needs useowncolors_top
+useowncoloradd_bottom	bool	-	-
+useowncoloradd_mid	bool	-	-
+useowncoloradd_top	bool	-	-
+useowncolors_bottom	bool	-	-
+useowncolors_mid	bool	-	-
+useowncolors_top	bool	-	-
+wrapmidtex	bool	-	-
+xscroll	float	-	wall scroll X speed, map units per second
+xscrollbottom	float	-	bottom texture scroll X speed, map units per second
+xscrollmid	float	-	mid texture scroll X speed, map units per second
+xscrolltop	float	-	top texture scroll X speed, map units per second
+yscroll	float	-	wall scroll Y speed, map units per second
+yscrollbottom	float	-	bottom texture scroll Y speed, map units per second
+yscrollmid	float	-	mid texture scroll Y speed, map units per second
+yscrolltop	float	-	top texture scroll Y speed, map units per second

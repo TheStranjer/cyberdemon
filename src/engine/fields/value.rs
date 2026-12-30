@@ -4,15 +4,16 @@
 //! text of the field its [`FieldDef`] describes: integers decimal, floats
 //! and angles always with a `.` (the JSON number's own text, no float
 //! arithmetic), booleans `true`/`false`, strings and textures quoted and
-//! escaped, colors decimal from `"#RRGGBB"` or an integer, enums their
-//! word quoted. A value of the wrong shape is a
-//! [`CyberError::InvalidArgument`] naming the field, its type and an
-//! example of the right shape. `None` for the definition is a `user_`
-//! field: its type comes from the JSON value itself.
+//! escaped, colors decimal from `"#RRGGBB"`, an integer or the glow
+//! color's `-1` off value, enums their word quoted. A value of the wrong
+//! shape is a [`CyberError::InvalidArgument`] naming the field, its type
+//! and an example of the right shape. `None` for the definition is a
+//! `user_` field: its type comes from the JSON value itself.
 //!
 //! [`to_json`] is the reverse: the `UDMF` text of an element's `extra`
-//! map back to a JSON value, colors as `"#rrggbb"`, and a field the
-//! schema does not know returned in its literal shape.
+//! map back to a JSON value, colors as `"#rrggbb"` (the glow `-1` off
+//! value as the integer `-1`), and a field the schema does not know
+//! returned in its literal shape.
 
 use alloc::format;
 use alloc::string::{String, ToString as _};
@@ -25,6 +26,11 @@ use crate::error::CyberError;
 
 /// The largest `0xRRGGBB` color value.
 const COLOR_MAX: i64 = 0xFF_FFFF;
+
+/// The glow color's "off" value: `-1` turns off the glow a flat or
+/// texture would give (`floorglowcolor`, `ceilingglowcolor`), so the
+/// color type also accepts it and renders it as `-1`.
+const GLOW_OFF: i64 = -1;
 
 /// Renders `value` as the `UDMF` source text of the field `def`
 /// describes.
@@ -47,9 +53,10 @@ pub fn to_udmf(def: Option<&FieldDef>, value: &Value) -> Result<String, CyberErr
 /// The JSON value of the `UDMF` source `text` of the field `def`
 /// describes — the reverse of [`to_udmf`].
 ///
-/// Colors become `"#rrggbb"`. `None` for `def` is a field the schema
-/// does not know: its text comes back in its literal shape, parsed as a
-/// JSON value when it is one and as a string when it is not.
+/// Colors become `"#rrggbb"`, and the glow `-1` off value comes back as
+/// the integer `-1`. `None` for `def` is a field the schema does not
+/// know: its text comes back in its literal shape, parsed as a JSON
+/// value when it is one and as a string when it is not.
 #[must_use]
 #[inline]
 pub fn to_json(def: Option<&FieldDef>, text: &str) -> Value {
@@ -116,14 +123,17 @@ fn quoted_text(
     )
 }
 
-/// The decimal text of a color field: `"#RRGGBB"` or an integer in the
-/// `0xRRGGBB` range, rendered decimal.
+/// The decimal text of a color field: `"#RRGGBB"`, an integer in the
+/// `0xRRGGBB` range or the glow color's `-1` off value, rendered
+/// decimal.
 fn color_text(def: &FieldDef, value: &Value) -> Result<String, CyberError> {
     if let Some(text) = value.as_str() {
         return hex_color(def, text);
     }
     match integer_of(value) {
-        Some(number) if (0..=COLOR_MAX).contains(&number) => Ok(number.to_string()),
+        Some(number) if (0..=COLOR_MAX).contains(&number) || number == GLOW_OFF => {
+            Ok(number.to_string())
+        }
         None | Some(_) => Err(color_wrong(def)),
     }
 }
@@ -237,13 +247,15 @@ fn unquote_json(text: &str) -> Value {
 }
 
 /// The `"#rrggbb"` JSON string of a color field's decimal, hexadecimal
-/// or `#RRGGBB` text, or its literal shape when the text names no color
-/// in the `0xRRGGBB` range.
+/// or `#RRGGBB` text, the glow `-1` off value as the integer `-1`, or
+/// its literal shape when the text names no color in the `0xRRGGBB`
+/// range.
 fn color_json(text: &str) -> Value {
     match color_of(text) {
         Some(number) if (0..=COLOR_MAX).contains(&number) => {
             Value::String(format!("#{number:06x}"))
         }
+        Some(number) if number == GLOW_OFF => Value::Number(number.into()),
         None | Some(_) => Value::String(text.to_owned()),
     }
 }

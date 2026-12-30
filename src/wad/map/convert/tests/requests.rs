@@ -26,10 +26,9 @@ fn cross_family_requests_refuse_nothing() {
     ];
     for (map, target) in cases {
         let mut moved = map.clone();
-        let before = map.clone();
         let out = convert_map(&mut moved, &target)
             .unwrap_or_else(|error| panic!("{target:?} now converts: {error}"));
-        assert_ne!(moved, before, "{target:?} changes the map");
+        assert_ne!(moved, map, "{target:?} changes the map");
         assert_eq!(out.thing_flags_changed, 2, "every fixture thing moves");
     }
 }

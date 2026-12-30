@@ -126,7 +126,7 @@ fn overlays_are_refused_for_the_isometric_projection_only() {
         json!({"annotations": [{"x": 0_i64, "y": 0_i64, "text": "A"}]}),
         json!({"label_scale": 2_u64}),
     ] {
-        let args: RenderTopdownParams = serde_json::from_value(value.clone()).expect("overlay");
+        let args: RenderTopdownParams = serde_json::from_value(value).expect("overlay");
         check_overlays(&args, Projection::Topdown).expect("topdown takes every overlay");
         let error = check_overlays(&args, Projection::Isometric)
             .expect_err("isometric refuses the overlay");

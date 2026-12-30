@@ -21,8 +21,12 @@
 //!   needed for every run, script checks included: without the
 //!   offscreen `SDL` drivers `UZDoom` aborts with exit 134 on a machine
 //!   with no display.
+//!
+//! The files a run passes ride `stage`: the working archive serialized
+//! into the work directory and the load-order list built from it.
 
 pub mod run;
+pub mod stage;
 
 use core::sync::atomic::{AtomicUsize, Ordering};
 

@@ -97,7 +97,7 @@ mod tests {
     }
 
     /// Every tool the server lists, sorted by name.
-    const EXPECTED_TOOLS: [&str; 139] = [
+    const EXPECTED_TOOLS: [&str; 140] = [
         "add_door",
         "add_exit",
         "add_lift",
@@ -124,6 +124,7 @@ mod tests {
         "bulk_edit",
         "carve_void",
         "check_playability",
+        "check_with_engine",
         "convert_map_format",
         "copy_map",
         "create_flat_from_image",

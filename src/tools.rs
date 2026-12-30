@@ -33,6 +33,7 @@ pub(crate) mod edit_sectors;
 pub(crate) mod edit_sidedefs;
 pub(crate) mod edit_things;
 pub(crate) mod edit_vertices;
+pub(crate) mod engine_check;
 pub mod engines;
 pub(crate) mod features;
 pub mod graphics;

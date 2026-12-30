@@ -42,9 +42,12 @@
 //! `edit_sectors/create_loop` and `edit_sectors/carve` topic tests, the
 //! `edit_things`-group tests in `edit_things`, the
 //! `edit_vertices`-group tests in `edit_vertices`, the
-//! `engines`-group tests in `engines` (the registry listing, the vanilla
-//! default and its switch, the unknown-name refusal, the survival across
-//! an undo and a fresh archive, and the batch step), the
+//! `engine_check`-group tests in `engine_check` (the capability refusal
+//! with the `set_engine` hint, the per-call override, the no-`IWAD`
+//! refusal and the timeout range), the `engines`-group tests in `engines`
+//! (the registry listing, the vanilla default and its switch, the
+//! unknown-name refusal, the survival across an undo and a fresh archive,
+//! and the batch step), the
 //! graphics-group shared helpers in `graphics` with its `graphics/list`,
 //! `graphics/flat_patch` and `graphics/sprites` topic tests,
 //! the imports-group shared helpers in `imports` with its
@@ -172,6 +175,9 @@ mod edit_things;
 #[cfg(test)]
 #[path = "mcp/edit_vertices.rs"]
 mod edit_vertices;
+#[cfg(test)]
+#[path = "mcp/engine_check.rs"]
+mod engine_check;
 #[cfg(test)]
 #[path = "mcp/engines.rs"]
 mod engines;

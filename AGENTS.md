@@ -1120,8 +1120,8 @@ src/
                   sprite pass);
   wad.rs          WAD format core module root: lump names and the well-known
                   name constants, byte access, the in-memory archive, the map
-                  module tree, the texture definition codecs and the pure
-                  `ZIP`/`PK3` reader.
+                  module tree, the ACS `BEHAVIOR` reader, the texture
+                  definition codecs and the pure `ZIP`/`PK3` reader.
   wad/            Format building blocks (no MCP concerns): `wad/name.rs` the
                   eight-byte uppercase `LumpName` with glob matching,
                   `wad/lumps.rs` the well-known `LumpName` constants
@@ -1133,6 +1133,17 @@ src/
                   node-data node sets, the superseded `UDMF` run, the
                   texture-def pair and the `UDMF` block members) and the
                   constants' byte test,
+                  `wad/acs.rs` the pure `BEHAVIOR` reader: `parse_behavior`
+                  lists a lump's scripts, functions and libraries across
+                  the hidden-extended, old-directory and plain-extended
+                  layouts, with the script type table, the `SNAM`/`SFLG`
+                  folding and `has_script`/`has_named`, over
+                  `acs/chunks.rs` (the chunk walk: `SPTR`, `SFLG`, `SNAM`,
+                  `LOAD` and `FNAM` in, every other id skipped, a damaged
+                  chunk or name offset a warning), with that module's
+                  tests in `acs/tests.rs` (the two real `acc` samples
+                  rebuilt byte for byte, the old and plain layouts, the
+                  minimal lump and every refusal),
                   `wad/bytes.rs` bounds-checked `Reader` and `Writer` —
                   little-endian by default, big-endian through the `_be`
                   reads and writes every PNG chunk, SMF field and grAb offset

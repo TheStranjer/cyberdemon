@@ -13,7 +13,8 @@
 //! binary `Doom` and `Hexen` codecs and its `UDMF` mapping, [`mod@diff`]
 //! compares two directories lump by lump and map block by map block,
 //! [`optimize`] plans the working archive's redundant-lump cleanup over
-//! the base and merged snapshots,
+//! the base and merged snapshots, [`acs`] lists a compiled `ACS`
+//! `BEHAVIOR` lump's scripts, functions and libraries,
 //! [`udmf`] the `UDMF` `TEXTMAP` grammar as a
 //! document of blocks and key/value pairs, [`usdf`] the `USDF` dialogue
 //! core: the typed conversation model of a map's `DIALOGUE` lump with its
@@ -23,6 +24,7 @@
 //! carry engine meaning. Nothing in this module knows
 //! about MCP or sessions; it is pure data.
 
+pub mod acs;
 pub mod archive;
 pub mod bytes;
 pub mod classify;
@@ -37,6 +39,7 @@ pub mod udmf;
 pub mod usdf;
 pub mod zip;
 
+pub use acs::{AcsModule, AcsScript, parse_behavior};
 pub use archive::{Lump, Wad, WadKind};
 pub use classify::{
     Analysis, LumpInfo, LumpKind, MapBlock, MapFormat, Namespace, analyze, is_doom_patch,

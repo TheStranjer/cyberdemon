@@ -1,7 +1,8 @@
 //! Unit tests of the engine overlays: the `UZDoom` special table parsing
-//! with unique, sorted numbers the `Hexen` table lacks, the lineage fold
-//! of [`hexen_specials_for`] for both registered engines, and the owner
-//! lookup the lookup warning and the validation message name.
+//! with unique, sorted numbers the `Hexen` table lacks and the Hexen
+//! table's category words, the lineage fold of [`hexen_specials_for`] for
+//! both registered engines, and the owner lookup the lookup warning and
+//! the validation message name.
 
 use super::{engine_special_owner, engine_specials, hexen_specials_for};
 use crate::defs::registry::definitions_for;
@@ -10,10 +11,35 @@ use crate::wad::game::Game;
 use alloc::collections::BTreeSet;
 
 /// The number of rows the shipped `UZDoom` overlay carries.
-const UZDOOM_ROWS: usize = 81;
+const UZDOOM_ROWS: usize = 176;
 
 /// The number of rows the shipped `Hexen` specials table carries.
 const HEXEN_ROWS: usize = 86;
+
+/// The eighteen category words the overlay table may carry: the Hexen
+/// table's vocabulary, plus the ten words the remaining rows keep
+/// (`Floors`, `Ceilings`, `Doors`, `Lines`, `Things`, `Exits`,
+/// `PolyObjects`, `Portals`, `Slopes`, `Misc`).
+const CATEGORY_WORDS: [&str; 18] = [
+    "Ceilings",
+    "Doors",
+    "Exits",
+    "Floors",
+    "Floors & Ceilings",
+    "Lighting",
+    "Lines",
+    "Misc",
+    "Platforms & Lifts",
+    "PolyObjects",
+    "Portals",
+    "Scripting",
+    "Scrollers",
+    "Sector",
+    "Slopes",
+    "Stair Builders",
+    "Teleporters",
+    "Things",
+];
 
 /// Whether `numbers` are in ascending order.
 fn is_ascending(numbers: &[u32]) -> bool {
@@ -54,6 +80,19 @@ fn the_overlay_numbers_are_absent_from_the_hexen_table() {
             hexen.special(row.number).is_none(),
             "special {} collides with a Hexen row",
             row.number
+        );
+    }
+}
+
+#[test]
+fn every_row_names_a_known_category_word() {
+    let rows = engine_specials(Engine::Uzdoom).expect("the embedded overlay is valid");
+    let allowed: BTreeSet<&str> = CATEGORY_WORDS.iter().copied().collect();
+    for row in rows {
+        assert!(
+            allowed.contains(row.category.as_str()),
+            "category {:?} is not one of the table's words",
+            row.category
         );
     }
 }

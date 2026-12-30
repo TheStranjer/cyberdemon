@@ -15,9 +15,10 @@
 //! [`optimize`] plans the working archive's redundant-lump cleanup over
 //! the base and merged snapshots, and
 //! [`udmf`] the `UDMF` `TEXTMAP` grammar as a
-//! document of blocks and key/value pairs, and [`lumps`] the well-known
-//! lump names with the named sets of them that carry engine meaning.
-//! Nothing in this module knows
+//! document of blocks and key/value pairs, [`zip`] the pure `ZIP`/`PK3`
+//! archive reader that turns a `PK3` into a list of paths and payloads, and
+//! [`lumps`] the well-known lump names with the named sets of them that
+//! carry engine meaning. Nothing in this module knows
 //! about MCP or sessions; it is pure data.
 
 pub mod archive;
@@ -31,6 +32,7 @@ pub mod name;
 pub mod optimize;
 pub mod textures;
 pub mod udmf;
+pub mod zip;
 
 pub use archive::{Lump, Wad, WadKind};
 pub use classify::{
@@ -48,3 +50,4 @@ pub use textures::{
 pub use udmf::{
     UdmfBlock, UdmfDoc, UdmfValue, decimal_to_rounded_int, has_fraction, parse_udmf, write_udmf,
 };
+pub use zip::{ZipEntry, is_zip, read_zip};

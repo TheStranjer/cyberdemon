@@ -1544,6 +1544,18 @@ src/
                   features) and `playability/tests/reports.rs` (the
                   narrow-line, start, special and `feature_targets`
                   report reads).
+                  `map/planes.rs` + `planes/` the UZDoom sloped-surface
+                  core: `planes.rs` the integer `Plane` type (the points
+                  where `a*x + b*y + c*z + d = 0`, with `flat`, `is_flat`,
+                  `z16_at`, `z_at` and the cross-product `from_points`),
+                  the `Surface` enum and the UDMF plane-equation reading
+                  and writing - `read_plane` mirroring the engine's
+                  normalise-abc-keep-d reading of the `floorplane_*` and
+                  `ceilingplane_*` keys, `write_plane` emitting the unit
+                  normal at nine decimals, `clear_plane` and
+                  `sector_plane` - with the decimal text in and out on
+                  `planes/equation.rs` and the unit tests in
+                  `planes/tests.rs`,
                   `map/query.rs` + `query/` is the pure filter engine behind
                   `find_elements`: a `Query` (element kind, ANDed field
                   `Filter`s over stored and derived values, an optional

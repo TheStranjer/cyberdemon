@@ -34,6 +34,9 @@
 //! and `join_linedefs`. [`placement`] is the pure thing-placement core:
 //! the clearance primitives the plan builder's room fills share with the
 //! [`distribute`](placement::distribute) engine behind `place_things`.
+//! [`planes`] is the `UZDoom` sloped-surface core: the integer [`planes::Plane`]
+//! type and the reading and writing of the UDMF plane-equation fields
+//! ([`planes::read_plane`] and [`planes::write_plane`]).
 //! [`features`] holds the pure cores of assembled map structures: [`features::doors`] is the door action table and the
 //! doorway dressing behind the door tools, [`features::place`] the
 //! wall selection, width fit and depth raycast behind their placement,
@@ -95,6 +98,7 @@ pub mod nodes;
 pub mod ops;
 pub mod overlay;
 pub mod placement;
+pub mod planes;
 pub mod playability;
 pub mod query;
 pub mod reject;
@@ -116,6 +120,7 @@ pub use nodes::{
     BoundingBox, Child, Node, NodeMagic, NodeSet, NodesFormat, Seg, Subsector, lump_format,
     lump_head, parse_extended_nodes, parse_vanilla_nodes,
 };
+pub use planes::{Plane, Surface, clear_plane, read_plane, sector_plane, write_plane};
 pub use reject::Reject;
 pub use remove::{
     CascadeOptions, Dependents, Removal, RemovalReport, apply_removal, dependents, expand_cascade,

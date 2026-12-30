@@ -1666,23 +1666,30 @@ src/
                   `map/planes.rs` + `planes/` the UZDoom sloped-surface
                   core: `planes.rs` the integer `Plane` type (the points
                   where `a*x + b*y + c*z + d = 0`, with `flat`, `is_flat`,
-                  `z16_at`, `z_at` and the cross-product `from_points`),
-                  the `Surface` enum and the UDMF plane-equation reading
-                  and writing - `read_plane` mirroring the engine's
-                  normalise-abc-keep-d reading of the `floorplane_*` and
-                  `ceilingplane_*` keys, `write_plane` emitting the unit
-                  normal at nine decimals, `clear_plane` and
-                  `sector_plane` - with the decimal text in and out on
-                  `planes/equation.rs`, the per-sector resolution on
-                  `planes/resolve.rs` (`SectorPlanes` and `resolve_planes`:
-                  the engine's order - the stored plane, every
-                  `Plane_Align` line, the empty slope-things step, every
+                  `z16_at`, `z_at`, the cross-product `from_points` and
+                  the 16.16-heights `from_points_16`), the `Surface` enum
+                  and the UDMF plane-equation reading and writing -
+                  `read_plane` mirroring the engine's normalise-abc-keep-d
+                  reading of the `floorplane_*` and `ceilingplane_*` keys,
+                  `write_plane` emitting the unit normal at nine decimals,
+                  `clear_plane` and `sector_plane` - with the decimal text
+                  in and out on `planes/equation.rs`, the per-sector
+                  resolution on `planes/resolve.rs` (`SectorPlanes` and
+                  `resolve_planes`: the engine's order - the stored plane,
+                  every `Plane_Align` line, the slope things, every
                   `Plane_Copy` line - on the Hexen family only, never
-                  failing) and the unit tests in `planes/tests.rs` plus
-                  `planes/tests/resolve.rs`; `map/tags.rs` the sector-tag
+                  failing), the slope-things step on `planes/things.rs`
+                  (the point-line 9500/9501, set-slope 9502/9503 and
+                  Vavoom 1500/1501 things in thing order, then the vertex
+                  heights of the exactly-three-line sectors from things
+                  1504/1505 and the `zfloor`/`zceiling` fields, then the
+                  copy-plane 9510/9511 things, one `SectorIndex` for the
+                  whole pass) and the unit tests in `planes/tests.rs`
+                  plus `planes/tests/resolve.rs` and
+                  `planes/tests/things.rs`; `map/tags.rs` the sector-tag
                   lookup `has_tag` (the modelled `Sector::tag` or any
                   number in the quoted, space-separated UDMF `moreids`
-                  text) the copy step and later tickets read,
+                  text) the copy step and the slope things read,
                   `map/floors3d.rs` + `floors3d/tests.rs` the `UZDoom`
                   3D-floor core: the pure reader resolving the
                   `Sector_Set3DFloor` (special 160, `Hexen` family

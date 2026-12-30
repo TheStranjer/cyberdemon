@@ -6,9 +6,11 @@
 //! bad number and the negative coordinates - plus the decimal text in
 //! and out, the two square roots the length measurement rides on, and
 //! `resolve`, which walks the two measured `UZDoom` cases and the align
-//! and copy edge cases through `resolve_planes`.
+//! and copy edge cases through `resolve_planes`, and `things`, which
+//! walks the five measured slope-thing cases and the thing edge cases.
 
 mod resolve;
+mod things;
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;

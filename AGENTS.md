@@ -1209,8 +1209,9 @@ src/
                   `leading_namespace`, `decimal_to_rounded_int` and
                   `has_fraction` entry points,
                   `Pos`, `err_at` and the writer helpers, over
-                  `udmf/cursor.rs` (the line-and-column character cursor:
-                  trivia, comments and quoted strings), `udmf/parser.rs`
+                  `udmf/cursor.rs` (the line-and-column character cursor
+                  shared with `usdf`: trivia, comments and quoted strings),
+                  `udmf/parser.rs`
                   (the document, block, field and value passes, the integer
                   literals and their radixes) and `udmf/decimal.rs` (the
                   float shape and the digit-only rounding), with that
@@ -1219,7 +1220,22 @@ src/
                   `udmf/tests/read.rs` (every value kind, the comments and
                   each grammar refusal) and `udmf/tests/write.rs` (the
                   renders, the decimal rounds and the typed value reads)
-                  (no map model, no MCP).
+                  (no map model, no MCP), and
+                  `wad/usdf.rs` the `USDF` dialogue core: the typed
+                  conversation model (`Dialogue`, `Conversation`, `Page`,
+                  `Choice` and `ItemAmount`, each level carrying an `extra`
+                  bag of unknown-field `UDMF` source text), the `check`
+                  warnings and the `parse_usdf`/`write_usdf` entry points,
+                  over `usdf/parse.rs` (the grammar reader on the shared
+                  `udmf` cursor: the `namespace` and `include` globals, the
+                  `conversation`, `page`, `choice`, `ifitem`, `cost`,
+                  `require` and `exclude` blocks with unknown blocks
+                  skipped, the `arg0` to `arg4` choice arguments, the
+                  `Strife` integer references held as digit text and the
+                  `DIALOGUE line:column` failures) and `usdf/write.rs`
+                  (the tab-indented renderer that re-emits `Strife`
+                  integers and omits the empty fields), with that module's
+                  tests in `usdf/tests.rs` (no MCP concerns).
   wad/map.rs      Map layer root: the `read_map`/`write_map` format
                   dispatcher and the model re-exports.
   wad/map/        Map data (no MCP concerns): `map/consts.rs` the names

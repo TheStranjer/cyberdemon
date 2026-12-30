@@ -1,5 +1,6 @@
-//! The character cursor behind [`crate::wad::udmf`]: what the reader holds,
-//! where on the line it sits and how trivia and quoted strings are eaten.
+//! The character cursor behind [`crate::wad::udmf`] and [`crate::wad::usdf`]:
+//! what the reader holds, where on the line it sits and how trivia and quoted
+//! strings are eaten.
 //!
 //! [`Cursor`] walks the source as `(byte offset, char)` pairs, keeping the
 //! 1-based line and column of the character it holds so every grammar failure
@@ -15,7 +16,7 @@ use crate::error::CyberError;
 use crate::wad::udmf::{Pos, err_at};
 
 /// A character cursor that knows the line and column of what it reads.
-pub(super) struct Cursor<'input> {
+pub(in crate::wad) struct Cursor<'input> {
     /// The characters not yet read, with their byte offsets.
     chars: Peekable<CharIndices<'input>>,
     /// The 1-based line of the next character.
@@ -26,7 +27,7 @@ pub(super) struct Cursor<'input> {
 
 impl<'input> Cursor<'input> {
     /// A cursor at the start of `text`.
-    pub(super) fn new(text: &'input str) -> Self {
+    pub(in crate::wad) fn new(text: &'input str) -> Self {
         Self {
             chars: text.char_indices().peekable(),
             line: 1_usize,
@@ -36,7 +37,7 @@ impl<'input> Cursor<'input> {
 
     /// The position of the character the cursor holds.
     #[must_use]
-    pub(super) const fn here(&self) -> Pos {
+    pub(in crate::wad) const fn here(&self) -> Pos {
         Pos {
             line: self.line,
             col: self.col,
@@ -44,7 +45,7 @@ impl<'input> Cursor<'input> {
     }
 
     /// The next character, without consuming it.
-    pub(super) fn peek(&mut self) -> Option<char> {
+    pub(in crate::wad) fn peek(&mut self) -> Option<char> {
         self.chars.peek().copied().map(|(_, ch)| ch)
     }
 
@@ -56,7 +57,7 @@ impl<'input> Cursor<'input> {
     }
 
     /// Consumes the next character, whatever it is.
-    pub(super) fn skip(&mut self) {
+    pub(in crate::wad) fn skip(&mut self) {
         if let Some((_, ch)) = self.chars.next() {
             self.walk_over(ch);
         }
@@ -73,7 +74,7 @@ impl<'input> Cursor<'input> {
     }
 
     /// Consumes characters into `sink` while `accept` holds of them.
-    pub(super) fn scan_while<Accept>(&mut self, accept: &Accept, sink: &mut String)
+    pub(in crate::wad) fn scan_while<Accept>(&mut self, accept: &Accept, sink: &mut String)
     where
         Accept: Fn(char) -> bool,
     {
@@ -101,7 +102,7 @@ impl<'input> Cursor<'input> {
     ///
     /// [`CyberError::Format`] for an unterminated block comment or a `'/'`
     /// that starts none.
-    pub(super) fn skip_trivia(&mut self) -> Result<(), CyberError> {
+    pub(in crate::wad) fn skip_trivia(&mut self) -> Result<(), CyberError> {
         while self.peek().is_some_and(is_trivia_char) {
             self.skip_trivia_step()?;
         }
@@ -175,7 +176,7 @@ impl<'input> Cursor<'input> {
     }
 
     /// Consumes a quoted string, resolving the escapes inside it.
-    pub(super) fn read_string(&mut self) -> Result<String, CyberError> {
+    pub(in crate::wad) fn read_string(&mut self) -> Result<String, CyberError> {
         let open = self.here();
         self.skip();
         let mut text = String::new();
@@ -223,7 +224,7 @@ impl<'input> Cursor<'input> {
 
 /// Whether `ch` may appear in a bare value word: anything but the punctuation
 /// of the grammar, a quote or whitespace.
-pub(super) fn is_word_char(ch: char) -> bool {
+pub(in crate::wad) fn is_word_char(ch: char) -> bool {
     ch != '"' && !matches!(ch, '{' | '}' | '(' | ')' | ';' | '\'') && !ch.is_whitespace()
 }
 

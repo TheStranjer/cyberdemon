@@ -13,9 +13,11 @@
 //! binary `Doom` and `Hexen` codecs and its `UDMF` mapping, [`mod@diff`]
 //! compares two directories lump by lump and map block by map block,
 //! [`optimize`] plans the working archive's redundant-lump cleanup over
-//! the base and merged snapshots, and
+//! the base and merged snapshots,
 //! [`udmf`] the `UDMF` `TEXTMAP` grammar as a
-//! document of blocks and key/value pairs, [`zip`] the pure `ZIP`/`PK3`
+//! document of blocks and key/value pairs, [`usdf`] the `USDF` dialogue
+//! core: the typed conversation model of a map's `DIALOGUE` lump with its
+//! parser, writer and checks, [`zip`] the pure `ZIP`/`PK3`
 //! archive reader that turns a `PK3` into a list of paths and payloads, and
 //! [`lumps`] the well-known lump names with the named sets of them that
 //! carry engine meaning. Nothing in this module knows
@@ -32,6 +34,7 @@ pub mod name;
 pub mod optimize;
 pub mod textures;
 pub mod udmf;
+pub mod usdf;
 pub mod zip;
 
 pub use archive::{Lump, Wad, WadKind};
@@ -50,4 +53,5 @@ pub use textures::{
 pub use udmf::{
     UdmfBlock, UdmfDoc, UdmfValue, decimal_to_rounded_int, has_fraction, parse_udmf, write_udmf,
 };
+pub use usdf::{Choice, Conversation, Dialogue, ItemAmount, Page, check, parse_usdf, write_usdf};
 pub use zip::{ZipEntry, is_zip, read_zip};

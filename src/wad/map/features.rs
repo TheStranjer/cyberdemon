@@ -43,10 +43,14 @@
 //! destination things (a `Doom` one found through the tagged
 //! destination sector, a `Hexen` one carrying its own TID) and dresses
 //! the squares' outward-facing borders with it — [`TeleportSpec::two_way`]
-//! running the same pattern back with its own tag/TID. Like the rest of
-//! [`crate::wad`] this is pure model arithmetic and table lookup: no
-//! sessions, no archives, no MCP.
+//! running the same pattern back with its own tag/TID. [`camera`] is the
+//! pure cutscene-camera core: [`camera::build_camera_path`] places a
+//! chain of `UZDoom` interpolation points, its `MovingCamera` or `ActorMover`
+//! carrier and the two trigger lines that start and show the path. Like
+//! the rest of [`crate::wad`] this is pure model arithmetic and table
+//! lookup: no sessions, no archives, no MCP.
 
+pub mod camera;
 pub mod doors;
 pub mod lift;
 pub mod place;
@@ -56,6 +60,10 @@ pub mod switches;
 pub mod teleport;
 pub mod window;
 
+pub use camera::{
+    ACTOR_MOVER, CHANGE_CAMERA, CameraBuild, CameraCarrier, CameraPoint, CameraSpec,
+    INTERPOLATION_POINT, MOVING_CAMERA, PlacedPoint, THING_ACTIVATE, build_camera_path,
+};
 pub use doors::{
     DoorLineSetup, DoorSides, DoorStyle, DoorTextures, apply_door, door_specials, face_room_line,
     next_free_tag,

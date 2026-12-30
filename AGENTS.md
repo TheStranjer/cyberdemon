@@ -616,7 +616,7 @@ src/
   tools/          One module per tool group, each with its own #[tool_router];
                   Cyberdemon::router() in server.rs merges them. The group
                   modules are `tools/meta.rs`, `tools/assets.rs`,
-                  `tools/batch.rs`, `tools/session.rs`, `tools/lumps.rs`,
+                  `tools/batch.rs`, `tools/cameras.rs`, `tools/session.rs`, `tools/lumps.rs`,
                   `tools/maps.rs`, the five element groups
                   `tools/edit_things.rs`, `tools/edit_linedefs.rs`,
                   `tools/edit_sidedefs.rs`, `tools/edit_sectors.rs`,
@@ -998,6 +998,13 @@ src/
                   path, pages the pure `wad::map::describe` rows beside
                   its always-whole map summary, and publishes the same
                   overview, unhighlighted, by default;
+                  `tools/cameras.rs` is the `cameras` group: the
+                  `add_camera_path` cutscene tool — its wire points with
+                  the defaults and the digit-only seconds-to-eighths
+                  rounding, the pure `wad::map::features::camera` spec it
+                  folds them into, the `{engine, points, carrier_thing,
+                  carrier_tid, total_seconds, warnings, next_steps, edit
+                  fragment}` report and its unit tests in `cameras/tests.rs`;
                   `tools/query.rs` is the `query` group: its root keeps the
                   row-cap and report-window constants beside the whole
                   `#[tool_router]` impl, `query/find.rs` the `find_elements`
@@ -1611,6 +1618,12 @@ src/
                   type-14 destination things it places and their
                   outward-facing borders, with the `two_way` return leg and
                   the `line_remap` index handoff over the squares' rebuilds),
+                  `map/features/camera.rs` the pure cutscene-camera core
+                  (`build_camera_path`'s interpolation-point chain with the
+                  two mirrored curve points a smooth unlooped path grows,
+                  the lowest-free-tid run, the MovingCamera/ActorMover
+                  carrier and the Thing_Activate/ChangeCamera trigger
+                  lines, with its tests in `camera/tests.rs`),
                   `map/features/switches.rs` the pure switch core (the
                   `switch_special` action table, `build_switch`'s wall
                   mount: panel chunk fit, `split_linedef` isolation, tag
@@ -1850,7 +1863,8 @@ tests/
                     node-lump `PWAD` and the conversion-fixture `PWAD`) and
                     fixtures/features.rs (the door-wardrobe `IWAD`);
                     one test module per tool group (server, assets,
-                    session, save, batch, defs, dialogue, engine_check,
+                    session, save, batch, cameras, defs, dialogue,
+                    engine_check,
                     engines, lumps, map_edit,
                     maps, edit_*, features, graphics, imports, inspect,
                     nodes, palette, patches, plan, playability, query,

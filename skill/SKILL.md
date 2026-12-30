@@ -150,6 +150,7 @@ know yet.
 | `import_sound`              | audio         | `reference/audio.md`       |
 | `preview_sound`             | audio         | `reference/audio.md`       |
 | `run_batch`                 | batch         | `reference/batch.md`       |
+| `add_camera_path`           | cameras       | `reference/cameras.md`     |
 | `convert_map_format`        | convert       | `reference/convert.md`     |
 | `get_linedef_specials`      | defs          | `reference/defs.md`        |
 | `get_sector_specials`       | defs          | `reference/defs.md`        |

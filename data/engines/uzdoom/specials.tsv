@@ -2,7 +2,7 @@ special	name	category	target	args	game
 9	Line_Horizon	Portals	-	-	zdoom
 14	Door_Animated	Doors	sector	arg1=Sector Tag;arg2=Speed;arg3=Delay;arg4=Lock	zdoom
 15	Autosave	Misc	-	-	zdoom
-16	Transfer_WallLight	Lights	line	arg1=Line ID;arg2=Flags	zdoom
+16	Transfer_WallLight	Lighting	line	arg1=Line ID;arg2=Flags	zdoom
 17	Thing_Raise	Things	thing	arg1=TID;arg2=No Checks	zdoom
 18	StartConversation	Things	thing	arg1=TID;arg2=Face Talker	zdoom
 19	Thing_Stop	Things	thing	arg1=TID	zdoom
@@ -10,38 +10,38 @@ special	name	category	target	args	game
 34	ClearForceField	Lines	sector	arg1=Sector Tag	zdoom
 37	Floor_MoveToValue	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Height;arg4=Negative;arg5=Change	zdoom
 38	Ceiling_Waggle	Ceilings	sector	arg1=Sector Tag;arg2=Amplitude;arg3=Frequency;arg4=Phase;arg5=Time	zdoom
-39	Teleport_ZombieChanger	Teleports	thing	arg1=TID;arg2=Sector Tag	zdoom
+39	Teleport_ZombieChanger	Teleporters	thing	arg1=TID;arg2=Sector Tag	zdoom
 47	Ceiling_MoveToValue	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Height;arg4=Negative;arg5=Change	zdoom
-48	Sector_Attach3dMidtex	Sectors	line	arg1=Line ID;arg2=Sector Tag;arg3=Ceiling	zdoom
+48	Sector_Attach3dMidtex	Sector	line	arg1=Line ID;arg2=Sector Tag;arg3=Ceiling	zdoom
 49	GlassBreak	Lines	-	arg1=No Junk;arg2=Junk TID	zdoom
-50	ExtraFloor_LightOnly	Sectors	sector	arg1=Sector Tag;arg2=Type	zdoom
-51	Sector_SetLink	Sectors	-	arg1=Control Tag;arg2=Linked Tag;arg3=Ceiling;arg4=Move Type	zdoom
-52	Scroll_Wall	Scroll	line	arg1=Line ID;arg2=X Speed;arg3=Y Speed;arg4=Side;arg5=Tiers	zdoom
+50	ExtraFloor_LightOnly	Sector	sector	arg1=Sector Tag;arg2=Type	zdoom
+51	Sector_SetLink	Sector	-	arg1=Control Tag;arg2=Linked Tag;arg3=Ceiling;arg4=Move Type	zdoom
+52	Scroll_Wall	Scrollers	line	arg1=Line ID;arg2=X Speed;arg3=Y Speed;arg4=Side;arg5=Tiers	zdoom
 53	Line_SetTextureOffset	Lines	line	arg1=Line ID;arg2=X;arg3=Y;arg4=Side;arg5=Flags	zdoom
-54	Sector_ChangeFlags	Sectors	sector	arg1=Sector Tag;arg2=Set Flags;arg3=Clear Flags	zdoom
+54	Sector_ChangeFlags	Sector	sector	arg1=Sector Tag;arg2=Set Flags;arg3=Clear Flags	zdoom
 55	Line_SetBlocking	Lines	line	arg1=Line ID;arg2=Set Flags;arg3=Clear Flags	zdoom
 56	Line_SetTextureScale	Lines	line	arg1=Line ID;arg2=X;arg3=Y;arg4=Side;arg5=Flags	zdoom
 57	Sector_SetPortal	Portals	sector	arg1=Sector Tag;arg2=Type;arg3=Plane;arg4=Reference Line;arg5=Alpha	zdoom
-58	Sector_CopyScroller	Scroll	sector	arg1=Sector Tag;arg2=Flags	zdoom
+58	Sector_CopyScroller	Scrollers	sector	arg1=Sector Tag;arg2=Flags	zdoom
 59	Polyobj_OR_MoveToSpot	PolyObjects	-	arg1=PolyObject ID;arg2=Speed;arg3=TID	zdoom
-76	TeleportOther	Teleports	thing	arg1=TID;arg2=Destination TID;arg3=Fog	zdoom
-77	TeleportGroup	Teleports	thing	arg1=Group TID;arg2=Source TID;arg3=Destination TID;arg4=Move Source;arg5=Fog	zdoom
-78	TeleportInSector	Teleports	sector	arg1=Sector Tag;arg2=Source TID;arg3=Destination TID;arg4=Fog;arg5=Group TID	zdoom
+76	TeleportOther	Teleporters	thing	arg1=TID;arg2=Destination TID;arg3=Fog	zdoom
+77	TeleportGroup	Teleporters	thing	arg1=Group TID;arg2=Source TID;arg3=Destination TID;arg4=Move Source;arg5=Fog	zdoom
+78	TeleportInSector	Teleporters	sector	arg1=Sector Tag;arg2=Source TID;arg3=Destination TID;arg4=Fog;arg5=Group TID	zdoom
 79	Thing_SetConversation	Things	thing	arg1=TID;arg2=Conversation ID	zdoom
-84	ACS_ExecuteWithResult	Scripts	-	arg1=Script;arg2=Argument 1;arg3=Argument 2;arg4=Argument 3;arg5=Argument 4	zdoom
-85	ACS_LockedExecuteDoor	Scripts	-	arg1=Script;arg2=Map;arg3=Argument 1;arg4=Argument 2;arg5=Lock	zdoom
+84	ACS_ExecuteWithResult	Scripting	-	arg1=Script;arg2=Argument 1;arg3=Argument 2;arg4=Argument 3;arg5=Argument 4	zdoom
+85	ACS_LockedExecuteDoor	Scripting	-	arg1=Script;arg2=Map;arg3=Argument 1;arg4=Argument 2;arg5=Lock	zdoom
 86	Polyobj_MoveToSpot	PolyObjects	-	arg1=PolyObject ID;arg2=Speed;arg3=TID	zdoom
 87	Polyobj_Stop	PolyObjects	-	arg1=PolyObject ID	zdoom
 88	Polyobj_MoveTo	PolyObjects	-	arg1=PolyObject ID;arg2=Speed;arg3=X;arg4=Y	zdoom
 89	Polyobj_OR_MoveTo	PolyObjects	-	arg1=PolyObject ID;arg2=Speed;arg3=X;arg4=Y	zdoom
 97	Ceiling_LowerAndCrushDist	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Crush Damage;arg4=Lip;arg5=Crush Mode	zdoom
-98	Sector_SetTranslucent	Sectors	sector	arg1=Sector Tag;arg2=Plane;arg3=Alpha;arg4=Additive	zdoom
+98	Sector_SetTranslucent	Sector	sector	arg1=Sector Tag;arg2=Plane;arg3=Alpha;arg4=Additive	zdoom
 99	Floor_RaiseAndCrushDoom	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Crush Damage;arg4=Crush Mode	zdoom
 104	Ceiling_CrushAndRaiseSilentDist	Ceilings	sector	arg1=Sector Tag;arg2=Lip;arg3=Speed;arg4=Crush Damage;arg5=Crush Mode	zdoom
 105	Door_WaitRaise	Doors	sector	arg1=Sector Tag;arg2=Speed;arg3=Delay;arg4=Wait;arg5=Light Tag	zdoom
 106	Door_WaitClose	Doors	sector	arg1=Sector Tag;arg2=Speed;arg3=Wait;arg4=Light Tag	zdoom
 107	Line_SetPortalTarget	Portals	line	arg1=Line ID;arg2=Target Line ID	zdoom
-117	Light_Stop	Lights	sector	arg1=Sector Tag	zdoom
+117	Light_Stop	Lighting	sector	arg1=Sector Tag	zdoom
 118	Plane_Copy	Slopes	-	arg1=Front Floor Tag;arg2=Front Ceiling Tag;arg3=Back Floor Tag;arg4=Back Ceiling Tag;arg5=Share Slope	zdoom
 119	Thing_Damage	Things	thing	arg1=TID;arg2=Damage;arg3=Means of Death	zdoom
 125	Thing_Move	Things	thing	arg1=TID;arg2=Destination TID;arg3=No Fog	zdoom
@@ -49,19 +49,19 @@ special	name	category	target	args	game
 128	ThrustThingZ	Things	thing	arg1=TID;arg2=Speed;arg3=Down;arg4=Add	zdoom
 139	Thing_SpawnFacing	Things	thing	arg1=TID;arg2=Type;arg3=No Fog;arg4=New TID	zdoom
 150	Line_SetHealth	Lines	line	arg1=Line ID;arg2=Health	zdoom
-151	Sector_SetHealth	Sectors	sector	arg1=Sector Tag;arg2=Part;arg3=Health	zdoom
-154	Teleport_NoStop	Teleports	thing	arg1=TID;arg2=Sector Tag;arg3=No Source Fog	zdoom
+151	Sector_SetHealth	Sector	sector	arg1=Sector Tag;arg2=Part;arg3=Health	zdoom
+154	Teleport_NoStop	Teleporters	thing	arg1=TID;arg2=Sector Tag;arg3=No Source Fog	zdoom
 156	Line_SetPortal	Portals	line	arg1=Target Line ID;arg2=This Line ID;arg3=Type;arg4=Plane Anchor	zdoom
 157	SetGlobalFogParameter	Misc	-	arg1=Property;arg2=Value	zdoom
-158	FS_Execute	Scripts	-	arg1=Script;arg2=Front Side Only;arg3=Lock;arg4=Message Type	zdoom
-159	Sector_SetPlaneReflection	Sectors	sector	arg1=Sector Tag;arg2=Floor;arg3=Ceiling	zdoom
-160	Sector_Set3DFloor	Sectors	sector	arg1=Sector Tag;arg2=Type;arg3=Flags;arg4=Alpha;arg5=High Tag	zdoom
-161	Sector_SetContents	Sectors	-	arg1=Content;arg2=Alpha;arg3=Flags	zdoom
+158	FS_Execute	Scripting	-	arg1=Script;arg2=Front Side Only;arg3=Lock;arg4=Message Type	zdoom
+159	Sector_SetPlaneReflection	Sector	sector	arg1=Sector Tag;arg2=Floor;arg3=Ceiling	zdoom
+160	Sector_Set3DFloor	Sector	sector	arg1=Sector Tag;arg2=Type;arg3=Flags;arg4=Alpha;arg5=High Tag	zdoom
+161	Sector_SetContents	Sector	-	arg1=Content;arg2=Alpha;arg3=Flags	zdoom
 168	Ceiling_CrushAndRaiseDist	Ceilings	sector	arg1=Sector Tag;arg2=Lip;arg3=Speed;arg4=Crush Damage;arg5=Crush Mode	zdoom
 169	Generic_Crusher2	Ceilings	sector	arg1=Sector Tag;arg2=Down Speed;arg3=Up Speed;arg4=Silent;arg5=Crush Damage	zdoom
-170	Sector_SetCeilingScale2	Sectors	sector	arg1=Sector Tag;arg2=X Factor;arg3=Y Factor	zdoom
-171	Sector_SetFloorScale2	Sectors	sector	arg1=Sector Tag;arg2=X Factor;arg3=Y Factor	zdoom
-172	Plat_UpNearestWaitDownStay	Platforms	sector	arg1=Sector Tag;arg2=Speed;arg3=Delay	zdoom
+170	Sector_SetCeilingScale2	Sector	sector	arg1=Sector Tag;arg2=X Factor;arg3=Y Factor	zdoom
+171	Sector_SetFloorScale2	Sector	sector	arg1=Sector Tag;arg2=X Factor;arg3=Y Factor	zdoom
+172	Plat_UpNearestWaitDownStay	Platforms & Lifts	sector	arg1=Sector Tag;arg2=Speed;arg3=Delay	zdoom
 173	NoiseAlert	Things	thing	arg1=Target TID;arg2=Emitter TID	zdoom
 174	SendToCommunicator	Misc	-	arg1=Voice;arg2=Front Side Only;arg3=Identify;arg4=No Log	zdoom
 175	Thing_ProjectileIntercept	Things	thing	arg1=TID;arg2=Type;arg3=Speed;arg4=Target TID;arg5=New TID	zdoom
@@ -74,9 +74,104 @@ special	name	category	target	args	game
 182	Line_Mirror	Portals	-	-	zdoom
 183	Line_AlignCeiling	Lines	line	arg1=Line ID;arg2=Side	zdoom
 184	Line_AlignFloor	Lines	line	arg1=Line ID;arg2=Side	zdoom
-185	Sector_SetRotation	Sectors	sector	arg1=Sector Tag;arg2=Floor Angle;arg3=Ceiling Angle	zdoom
-186	Sector_SetCeilingPanning	Sectors	sector	arg1=Sector Tag;arg2=X;arg3=X Fraction;arg4=Y;arg5=Y Fraction	zdoom
-187	Sector_SetFloorPanning	Sectors	sector	arg1=Sector Tag;arg2=X;arg3=X Fraction;arg4=Y;arg5=Y Fraction	zdoom
-188	Sector_SetCeilingScale	Sectors	sector	arg1=Sector Tag;arg2=X;arg3=X Fraction;arg4=Y;arg5=Y Fraction	zdoom
-189	Sector_SetFloorScale	Sectors	sector	arg1=Sector Tag;arg2=X;arg3=X Fraction;arg4=Y;arg5=Y Fraction	zdoom
-190	Static_Init	Sectors	sector	arg1=Sector Tag;arg2=Property;arg3=Flip;arg4=Reset	zdoom
+185	Sector_SetRotation	Sector	sector	arg1=Sector Tag;arg2=Floor Angle;arg3=Ceiling Angle	zdoom
+186	Sector_SetCeilingPanning	Sector	sector	arg1=Sector Tag;arg2=X;arg3=X Fraction;arg4=Y;arg5=Y Fraction	zdoom
+187	Sector_SetFloorPanning	Sector	sector	arg1=Sector Tag;arg2=X;arg3=X Fraction;arg4=Y;arg5=Y Fraction	zdoom
+188	Sector_SetCeilingScale	Sector	sector	arg1=Sector Tag;arg2=X;arg3=X Fraction;arg4=Y;arg5=Y Fraction	zdoom
+189	Sector_SetFloorScale	Sector	sector	arg1=Sector Tag;arg2=X;arg3=X Fraction;arg4=Y;arg5=Y Fraction	zdoom
+190	Static_Init	Sector	sector	arg1=Sector Tag;arg2=Property;arg3=Flip;arg4=Reset	zdoom
+191	SetPlayerProperty	Things	-	arg1=All Players;arg2=Value;arg3=Property	zdoom
+192	Ceiling_LowerToHighestFloor	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change;arg4=Crush Damage;arg5=Gap	zdoom
+193	Ceiling_LowerInstant	Ceilings	sector	arg1=Sector Tag;arg2=Unused;arg3=Eighth of Height;arg4=Change;arg5=Crush Damage	zdoom
+194	Ceiling_RaiseInstant	Ceilings	sector	arg1=Sector Tag;arg2=Unused;arg3=Eighth of Height;arg4=Change	zdoom
+195	Ceiling_CrushRaiseAndStayA	Ceilings	sector	arg1=Sector Tag;arg2=Down Speed;arg3=Up Speed;arg4=Crush Damage;arg5=Crush Mode	zdoom
+196	Ceiling_CrushAndRaiseA	Ceilings	sector	arg1=Sector Tag;arg2=Down Speed;arg3=Up Speed;arg4=Crush Damage;arg5=Crush Mode	zdoom
+197	Ceiling_CrushAndRaiseSilentA	Ceilings	sector	arg1=Sector Tag;arg2=Down Speed;arg3=Up Speed;arg4=Crush Damage;arg5=Crush Mode	zdoom
+198	Ceiling_RaiseByValueTimes8	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Eighth of Height;arg4=Change	zdoom
+199	Ceiling_LowerByValueTimes8	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Eighth of Height;arg4=Change;arg5=Crush Damage	zdoom
+200	Generic_Floor	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Height;arg4=Target;arg5=Flags	zdoom
+201	Generic_Ceiling	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Height;arg4=Target;arg5=Flags	zdoom
+202	Generic_Door	Doors	sector	arg1=Sector Tag;arg2=Speed;arg3=Kind;arg4=Delay;arg5=Lock	zdoom
+203	Generic_Lift	Platforms & Lifts	sector	arg1=Sector Tag;arg2=Speed;arg3=Delay;arg4=Target;arg5=Height	zdoom
+204	Generic_Stairs	Stair Builders	sector	arg1=Sector Tag;arg2=Speed;arg3=Step Height;arg4=Flags;arg5=Reset Delay	zdoom
+205	Generic_Crusher	Ceilings	sector	arg1=Sector Tag;arg2=Down Speed;arg3=Up Speed;arg4=Silent;arg5=Crush Damage	zdoom
+206	Plat_DownWaitUpStayLip	Platforms & Lifts	sector	arg1=Sector Tag;arg2=Speed;arg3=Delay;arg4=Lip;arg5=Floor Sound	zdoom
+207	Plat_PerpetualRaiseLip	Platforms & Lifts	sector	arg1=Sector Tag;arg2=Speed;arg3=Delay;arg4=Lip	zdoom
+208	TranslucentLine	Lines	line	arg1=Line ID;arg2=Alpha;arg3=Additive	zdoom
+209	Transfer_Heights	Sector	sector	arg1=Sector Tag;arg2=Flags	zdoom
+210	Transfer_FloorLight	Lighting	sector	arg1=Sector Tag	zdoom
+211	Transfer_CeilingLight	Lighting	sector	arg1=Sector Tag	zdoom
+212	Sector_SetColor	Sector	sector	arg1=Sector Tag;arg2=Red;arg3=Green;arg4=Blue;arg5=Desaturation	zdoom
+213	Sector_SetFade	Sector	sector	arg1=Sector Tag;arg2=Red;arg3=Green;arg4=Blue	zdoom
+214	Sector_SetDamage	Sector	sector	arg1=Sector Tag;arg2=Damage;arg3=Means of Death;arg4=Interval;arg5=Leakiness	zdoom
+215	Teleport_Line	Teleporters	-	arg1=This Line ID;arg2=Target Line ID;arg3=Reversed	zdoom
+216	Sector_SetGravity	Sector	sector	arg1=Sector Tag;arg2=Whole Part;arg3=Hundredths	zdoom
+217	Stairs_BuildUpDoom	Stair Builders	sector	arg1=Sector Tag;arg2=Speed;arg3=Step Height;arg4=Delay;arg5=Reset Delay	zdoom
+218	Sector_SetWind	Sector	sector	arg1=Sector Tag;arg2=Strength;arg3=Angle;arg4=Flags	zdoom
+219	Sector_SetFriction	Sector	sector	arg1=Sector Tag;arg2=Friction	zdoom
+220	Sector_SetCurrent	Sector	sector	arg1=Sector Tag;arg2=Strength;arg3=Angle;arg4=Flags	zdoom
+221	Scroll_Texture_Both	Scrollers	line	arg1=Line ID;arg2=Left Speed;arg3=Right Speed;arg4=Up Speed;arg5=Down Speed	zdoom
+222	Scroll_Texture_Model	Scrollers	line	arg1=Line ID;arg2=Flags	zdoom
+223	Scroll_Floor	Scrollers	sector	arg1=Sector Tag;arg2=Flags;arg3=Mode;arg4=X Speed;arg5=Y Speed	zdoom
+224	Scroll_Ceiling	Scrollers	sector	arg1=Sector Tag;arg2=Flags;arg3=Unused;arg4=X Speed;arg5=Y Speed	zdoom
+225	Scroll_Texture_Offsets	Scrollers	-	arg1=Flags	zdoom
+226	ACS_ExecuteAlways	Scripting	-	arg1=Script;arg2=Map;arg3=Argument 1;arg4=Argument 2;arg5=Argument 3	zdoom
+227	PointPush_SetForce	Sector	sector	arg1=Sector Tag;arg2=TID;arg3=Strength;arg4=Use Line Length	zdoom
+228	Plat_RaiseAndStayTx0	Platforms & Lifts	sector	arg1=Sector Tag;arg2=Speed;arg3=Lockout	zdoom
+229	Thing_SetGoal	Things	thing	arg1=TID;arg2=Goal TID;arg3=Delay;arg4=Chase Goal	zdoom
+230	Plat_UpByValueStayTx	Platforms & Lifts	sector	arg1=Sector Tag;arg2=Speed;arg3=Eighth of Height	zdoom
+231	Plat_ToggleCeiling	Platforms & Lifts	sector	arg1=Sector Tag	zdoom
+232	Light_StrobeDoom	Lighting	sector	arg1=Bright Tics;arg2=Dark Tics	zdoom
+233	Light_MinNeighbor	Lighting	sector	arg1=Sector Tag	zdoom
+234	Light_MaxNeighbor	Lighting	sector	arg1=Sector Tag	zdoom
+235	Floor_TransferTrigger	Floors	sector	arg1=Sector Tag	zdoom
+236	Floor_TransferNumeric	Floors	sector	arg1=Sector Tag	zdoom
+237	ChangeCamera	Things	thing	arg1=Camera TID;arg2=All Players;arg3=Revert On Move	zdoom
+238	Floor_RaiseToLowestCeiling	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Change;arg4=Crush Damage	zdoom
+239	Floor_RaiseByValueTxTy	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Height	zdoom
+240	Floor_RaiseByTexture	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Change;arg4=Crush Damage	zdoom
+241	Floor_LowerToLowestTxTy	Floors	sector	arg1=Sector Tag;arg2=Speed	zdoom
+242	Floor_LowerToHighest	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Adjust;arg4=Force Adjust	zdoom
+243	Exit_Normal	Exits	-	arg1=Player Start	zdoom
+244	Exit_Secret	Exits	-	arg1=Player Start	zdoom
+245	Elevator_RaiseToNearest	Floors & Ceilings	sector	arg1=Sector Tag;arg2=Speed	zdoom
+246	Elevator_MoveToFloor	Floors & Ceilings	sector	arg1=Sector Tag;arg2=Speed	zdoom
+247	Elevator_LowerToNearest	Floors & Ceilings	sector	arg1=Sector Tag;arg2=Speed	zdoom
+248	HealThing	Things	-	arg1=Amount;arg2=Maximum	zdoom
+249	Door_CloseWaitOpen	Doors	sector	arg1=Sector Tag;arg2=Speed;arg3=Delay;arg4=Light Tag	zdoom
+250	Floor_Donut	Floors	sector	arg1=Pillar Tag;arg2=Pillar Speed;arg3=Ring Speed	zdoom
+251	FloorAndCeiling_LowerRaise	Floors & Ceilings	sector	arg1=Sector Tag;arg2=Floor Speed;arg3=Ceiling Speed;arg4=Boom Emulation	zdoom
+252	Ceiling_RaiseToNearest	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change	zdoom
+253	Ceiling_LowerToLowest	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change;arg4=Crush Damage	zdoom
+254	Ceiling_LowerToFloor	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change;arg4=Crush Damage;arg5=Gap	zdoom
+255	Ceiling_CrushRaiseAndStaySilA	Ceilings	sector	arg1=Sector Tag;arg2=Down Speed;arg3=Up Speed;arg4=Crush Damage;arg5=Crush Mode	zdoom
+256	Floor_LowerToHighestEE	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Change	zdoom
+257	Floor_RaiseToLowest	Floors	sector	arg1=Sector Tag;arg2=Change;arg3=Crush Damage	zdoom
+258	Floor_LowerToLowestCeiling	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Change	zdoom
+259	Floor_RaiseToCeiling	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Change;arg4=Crush Damage;arg5=Gap	zdoom
+260	Floor_ToCeilingInstant	Floors	sector	arg1=Sector Tag;arg2=Change;arg3=Crush Damage;arg4=Gap	zdoom
+261	Floor_LowerByTexture	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Change;arg4=Crush Damage	zdoom
+262	Ceiling_RaiseToHighest	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change	zdoom
+263	Ceiling_ToHighestInstant	Ceilings	sector	arg1=Sector Tag;arg2=Change;arg3=Crush Damage	zdoom
+264	Ceiling_LowerToNearest	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change;arg4=Crush Damage	zdoom
+265	Ceiling_RaiseToLowest	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change	zdoom
+266	Ceiling_RaiseToHighestFloor	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change	zdoom
+267	Ceiling_ToFloorInstant	Ceilings	sector	arg1=Sector Tag;arg2=Change;arg3=Crush Damage;arg4=Gap	zdoom
+268	Ceiling_RaiseByTexture	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change	zdoom
+269	Ceiling_LowerByTexture	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Change;arg4=Crush Damage	zdoom
+270	Stairs_BuildDownDoom	Stair Builders	sector	arg1=Sector Tag;arg2=Speed;arg3=Step Height;arg4=Delay;arg5=Reset Delay	zdoom
+271	Stairs_BuildUpDoomSync	Stair Builders	sector	arg1=Sector Tag;arg2=Speed;arg3=Step Height;arg4=Reset Delay	zdoom
+272	Stairs_BuildDownDoomSync	Stair Builders	sector	arg1=Sector Tag;arg2=Speed;arg3=Step Height;arg4=Reset Delay	zdoom
+273	Stairs_BuildUpDoomCrush	Stair Builders	sector	arg1=Sector Tag;arg2=Speed;arg3=Step Height;arg4=Delay;arg5=Reset Delay	zdoom
+274	Door_AnimatedClose	Doors	sector	arg1=Sector Tag;arg2=Speed	zdoom
+275	Floor_Stop	Floors	sector	arg1=Sector Tag	zdoom
+276	Ceiling_Stop	Ceilings	sector	arg1=Sector Tag	zdoom
+277	Sector_SetFloorGlow	Lighting	sector	arg1=Sector Tag;arg2=Height;arg3=Red;arg4=Green;arg5=Blue	zdoom
+278	Sector_SetCeilingGlow	Lighting	sector	arg1=Sector Tag;arg2=Height;arg3=Red;arg4=Green;arg5=Blue	zdoom
+279	Floor_MoveToValueAndCrush	Floors	sector	arg1=Sector Tag;arg2=Speed;arg3=Height;arg4=Crush Damage;arg5=Crush Mode	zdoom
+280	Ceiling_MoveToValueAndCrush	Ceilings	sector	arg1=Sector Tag;arg2=Speed;arg3=Height;arg4=Crush Damage;arg5=Crush Mode	zdoom
+281	Line_SetAutomapFlags	Lines	line	arg1=Line ID;arg2=Set Flags;arg3=Clear Flags	zdoom
+282	Line_SetAutomapStyle	Lines	line	arg1=Line ID;arg2=Style	zdoom
+283	Polyobj_StopSound	PolyObjects	-	arg1=PolyObject ID	zdoom
+284	Generic_CrusherDist	Ceilings	sector	arg1=Sector Tag;arg2=Down Speed;arg3=Up Speed;arg4=Silent;arg5=Crush Damage	zdoom
+301	Line_QuickPortal	Portals	-	arg1=Visual Only	zdoom

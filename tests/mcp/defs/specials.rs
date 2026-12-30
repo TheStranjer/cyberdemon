@@ -3,7 +3,8 @@
 //! and `special` filters, the plain table number and the generalized one with
 //! its Boom decoding, the Heretic and Hexen tables with their argument names,
 //! the `family` override over a `DOOM` session with its bad-name and
-//! contradiction refusals, and the Hexen `IWAD` defaulting every table.
+//! contradiction refusals, the Hexen `IWAD` defaulting every table, and the
+//! `UZDoom` engine overlay folding its specials into the Hexen table.
 
 use serde_json::{Value, json};
 
@@ -433,7 +434,7 @@ async fn the_uzdoom_engine_folds_its_specials_into_the_hexen_table() {
         json!({ "family": "hexen", "engine": "uzdoom" }),
     )
     .await;
-    assert_eq!(report["count"].as_u64(), Some(167), "both tables' rows");
+    assert_eq!(report["count"].as_u64(), Some(262), "both tables' rows");
     let numbers = specials_of(&report);
     let mut sorted = numbers.clone();
     sorted.sort_unstable();
@@ -444,7 +445,7 @@ async fn the_uzdoom_engine_folds_its_specials_into_the_hexen_table() {
         json!("Sector_Set3DFloor"),
         "the folded row's name"
     );
-    assert_eq!(floor["category"], json!("Sectors"), "its category");
+    assert_eq!(floor["category"], json!("Sector"), "its category");
     assert_eq!(floor["target"], json!("sector"), "its target");
     assert_eq!(
         floor["args"],
@@ -460,6 +461,82 @@ async fn the_uzdoom_engine_folds_its_specials_into_the_hexen_table() {
     assert!(
         locked.get("engine").is_none(),
         "a Hexen row carries no engine key: {locked}"
+    );
+}
+
+#[tokio::test]
+async fn the_second_half_of_the_uzdoom_set_answers_number_lookups() {
+    let client = connect().await;
+    let report = call(
+        &client,
+        "get_linedef_specials",
+        json!({ "family": "hexen", "engine": "uzdoom", "special": 209_i64 }),
+    )
+    .await;
+    assert_eq!(report["count"].as_u64(), Some(1), "one row");
+    assert_eq!(
+        special_row(&report, 209),
+        json!({
+            "special": 209_i64,
+            "name": "Transfer_Heights",
+            "category": "Sector",
+            "target": "sector",
+            "args": ["Sector Tag", "Flags"],
+            "engine": "uzdoom",
+        }),
+        "209 comes back whole, engine key included"
+    );
+    let quick = call(
+        &client,
+        "get_linedef_specials",
+        json!({ "family": "hexen", "engine": "uzdoom", "special": 301_i64 }),
+    )
+    .await;
+    assert_eq!(quick["count"].as_u64(), Some(1), "one row");
+    assert_eq!(
+        special_row(&quick, 301),
+        json!({
+            "special": 301_i64,
+            "name": "Line_QuickPortal",
+            "category": "Portals",
+            "target": "-",
+            "args": ["Visual Only"],
+            "engine": "uzdoom",
+        }),
+        "301 comes back whole, engine key included"
+    );
+}
+
+#[tokio::test]
+async fn the_uzdoom_overlay_filters_by_search_and_category() {
+    let client = connect().await;
+    let elevators = call(
+        &client,
+        "get_linedef_specials",
+        json!({ "family": "hexen", "engine": "uzdoom", "search": "Elevator" }),
+    )
+    .await;
+    assert_eq!(
+        elevators["count"].as_u64(),
+        Some(3),
+        "the Elevator specials"
+    );
+    assert_eq!(
+        specials_of(&elevators),
+        vec![245_u64, 246, 247],
+        "sorted by special number"
+    );
+    let portals = call(
+        &client,
+        "get_linedef_specials",
+        json!({ "family": "hexen", "engine": "uzdoom", "category": "Portals" }),
+    )
+    .await;
+    assert_eq!(portals["count"].as_u64(), Some(6), "the overlay's portals");
+    let numbers = specials_of(&portals);
+    assert!(
+        numbers.contains(&301_u64),
+        "Line_QuickPortal joins the folded portals: {numbers:?}"
     );
 }
 

@@ -21,9 +21,9 @@ script arguments in `args`, `arg1` first. Strife and an unidentified
 session fall back to the DOOM II rows, with a warning saying so.
 
 On top of the game tables, engine overlays live under
-`data/engines/<name>/`: `UZDoom` ships 81 linedef specials (the first half
-of the ZDoom action set, numbers 9-190) that fold into the Hexen specials
-table for `uzdoom`-targeting sessions — see `get_linedef_specials` below.
+`data/engines/<name>/`: `UZDoom` ships 176 linedef specials (numbers
+9-301 of the ZDoom action set) that fold into the Hexen specials table
+for `uzdoom`-targeting sessions — see `get_linedef_specials` below.
 
 All three tools share the `game` argument: `"doom"`, `"doom2"`,
 `"heretic"` or `"hexen"`, defaulting to the game detected from the
@@ -182,8 +182,8 @@ blocks.
 `engine` (`"vanilla"` or `"uzdoom"`, any case; default: the session's
 engine, see `reference/engines.md`) selects the engine overlay of the
 **Hexen** table — the table `family: "hexen"` or a Hexen game lists.
-`uzdoom` folds the 81 UZDoom specials the Hexen table lacks into it (167
-rows, still sorted by number), and every folded row carries
+`uzdoom` folds the 176 UZDoom specials the Hexen table lacks into it
+(262 rows, still sorted by number), and every folded row carries
 `"engine": "uzdoom"`; the table's own rows carry no `engine` key. The
 overlay applies to the Hexen table only: the Doom-family tables never take
 its rows, and passing `engine` there changes nothing.

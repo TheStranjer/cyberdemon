@@ -52,7 +52,7 @@ so one row tells you both what is wrong and what to call next.
 | `no_player1_start` | error | No thing of type 1: nobody can spawn. The message says "no player 1 start", names the number and asks for `add_thing type 1` standing inside a sector. |
 | `missing_coop_starts` | info | One or more of thing types 2-4 are absent, so the map hosts one player only. The message lists the missing numbers and asks for one `add_thing` of each near the player 1 start. |
 | `unknown_thing_type` | warning | The type is in no definition the session knows (see below). |
-| `unknown_special` | warning | The linedef special is outside the map's flag-family table (see below). |
+| `unknown_special` | warning | The linedef special is outside the map's flag-family table (see below). On a `Hexen`-family line whose number another engine's overlay knows, the message also names the engine, the special and the `set_engine` call that folds it in. |
 | `special_without_tag` | warning | A Doom-family sector special carries tag 0, so nothing triggers its sector. |
 | `tag_without_sector` | warning | A Doom-family linedef carries a non-zero tag no sector in the map has. |
 | `unclosed_sector` | error | A sector's directed boundary edges (front sides `v1`→`v2`, back sides `v2`→`v1`) leave vertices with more edges one way than the other: the ring has free ends. The message names every free end (up to three) with its vertex, its `x`/`y`, whether more edges leave or arrive there and the linedefs ending open at it — and hints that a drawn loop overlapping an existing linedef is the usual cause; the issue's `vertices` list carries all the unbalanced ones, its `linedefs` the open lines, and `x`/`y` the first end's coordinates. |
@@ -85,7 +85,11 @@ rows deserve a look. Run the check list again after every round of fixes
   `Doom` and the `doom`/`heretic`/`strife` `UDMF` namespaces use the
   detected game's table and also accept the Boom generalized range
   `0x2F80..=0x7FFF`; binary `Hexen` and `zdoom`-family namespaces use the
-  `Hexen` table.
+  `Hexen` table overlaid with the **session engine's** rows
+  (`reference/engines.md`, `reference/defs.md`): a `zdoom` map using the
+  `UZDoom`-only special 160 is clean once the session builds for
+  `uzdoom`, and until then the `unknown_special` message names the engine
+  and asks for `set_engine` with `"uzdoom"`.
 - The tag checks run **Doom-family only**: `Hexen`-family lines trigger
   through script arguments instead.
 - **Textures and flats** check against the **merged view** whatever scope

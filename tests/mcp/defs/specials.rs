@@ -423,3 +423,164 @@ async fn specials_refuse_an_unknown_game() {
         "the message lists games: {message}"
     );
 }
+
+#[tokio::test]
+async fn the_uzdoom_engine_folds_its_specials_into_the_hexen_table() {
+    let client = connect().await;
+    let report = call(
+        &client,
+        "get_linedef_specials",
+        json!({ "family": "hexen", "engine": "uzdoom" }),
+    )
+    .await;
+    assert_eq!(report["count"].as_u64(), Some(167), "both tables' rows");
+    let numbers = specials_of(&report);
+    let mut sorted = numbers.clone();
+    sorted.sort_unstable();
+    assert_eq!(numbers, sorted, "the merged table stays sorted");
+    let floor = special_row(&report, 160);
+    assert_eq!(
+        floor["name"],
+        json!("Sector_Set3DFloor"),
+        "the folded row's name"
+    );
+    assert_eq!(floor["category"], json!("Sectors"), "its category");
+    assert_eq!(floor["target"], json!("sector"), "its target");
+    assert_eq!(
+        floor["args"],
+        json!(["Sector Tag", "Type", "Flags", "Alpha", "High Tag"]),
+        "its argument names"
+    );
+    assert_eq!(
+        floor["engine"],
+        json!("uzdoom"),
+        "engine rows carry their engine"
+    );
+    let locked = special_row(&report, 13);
+    assert!(
+        locked.get("engine").is_none(),
+        "a Hexen row carries no engine key: {locked}"
+    );
+}
+
+#[tokio::test]
+async fn the_uzdoom_overlay_answers_a_hexen_session_too() {
+    let dir = tempfile::tempdir().expect("a scratch directory");
+    let base = iwad_hexen(dir.path());
+    let client = connect().await;
+    call(
+        &client,
+        "open_iwad",
+        json!({ "path": base.display().to_string() }),
+    )
+    .await;
+    let report = call(
+        &client,
+        "get_linedef_specials",
+        json!({ "engine": "uzdoom", "special": 14_i64 }),
+    )
+    .await;
+    assert_eq!(report["game"], json!("hexen"), "the session game is echoed");
+    let row = special_row(&report, 14);
+    assert_eq!(row["name"], json!("Door_Animated"), "the folded UZDoom row");
+    assert_eq!(row["engine"], json!("uzdoom"), "its engine");
+    assert_eq!(
+        row["args"],
+        json!(["Sector Tag", "Speed", "Delay", "Lock"]),
+        "its argument names"
+    );
+}
+
+#[tokio::test]
+async fn a_vanilla_lookup_of_an_engine_special_warns_and_names_the_engine() {
+    let client = connect().await;
+    let report = call(
+        &client,
+        "get_linedef_specials",
+        json!({ "family": "hexen", "special": 160_i64 }),
+    )
+    .await;
+    assert_eq!(report["count"].as_u64(), Some(0), "vanilla lacks the row");
+    assert_eq!(report["specials"], json!([]), "an empty list stands");
+    assert_eq!(report["generalized"], json!(null), "160 is not generalized");
+    let warnings = report["warnings"].as_array().expect("warnings is an array");
+    assert!(
+        warnings
+            .iter()
+            .filter_map(Value::as_str)
+            .any(|text| text
+                == "special 160 is Sector_Set3DFloor in UZDoom: pass engine: \"uzdoom\""),
+        "the exact warning stands: {warnings:?}"
+    );
+}
+
+#[tokio::test]
+async fn the_vanilla_hexen_listing_is_unchanged() {
+    let client = connect().await;
+    let report = call(
+        &client,
+        "get_linedef_specials",
+        json!({ "family": "hexen" }),
+    )
+    .await;
+    assert_eq!(report["count"].as_u64(), Some(86), "the whole Hexen table");
+    assert!(
+        report["specials"]
+            .as_array()
+            .expect("rows")
+            .iter()
+            .all(|row| row.get("engine").is_none()),
+        "no row carries an engine key"
+    );
+    let warnings = report["warnings"].as_array().expect("warnings is an array");
+    assert!(
+        !warnings
+            .iter()
+            .filter_map(Value::as_str)
+            .any(|text| text.contains("pass engine")),
+        "a plain listing warns of no engine: {warnings:?}"
+    );
+}
+
+#[tokio::test]
+async fn the_doom_table_never_takes_engine_rows() {
+    let client = connect().await;
+    let report = call(
+        &client,
+        "get_linedef_specials",
+        json!({ "game": "doom2", "engine": "uzdoom", "special": 1_i64 }),
+    )
+    .await;
+    assert_eq!(
+        report["specials"],
+        json!([{
+            "special": 1_i64,
+            "name": "DR Door",
+            "category": "Doors/Local",
+            "target": "sector_back",
+            "args": [],
+        }]),
+        "the Doom row stands as it was"
+    );
+    assert_eq!(
+        report["warnings"],
+        json!([]),
+        "the Doom table warns of nothing"
+    );
+}
+
+#[tokio::test]
+async fn specials_refuse_an_unknown_engine() {
+    let client = connect().await;
+    let (code, message, _) = call_err(
+        &client,
+        "get_linedef_specials",
+        json!({ "engine": "gzdoom" }),
+    )
+    .await;
+    assert_eq!(code, "invalid_argument", "unknown engine code");
+    assert!(
+        message.contains("\"vanilla\"") && message.contains("\"uzdoom\""),
+        "the message lists every engine: {message}"
+    );
+}

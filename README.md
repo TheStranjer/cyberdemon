@@ -55,7 +55,7 @@ The server is the reflex — deterministic tools carrying out formulaic operatio
 - `audio` — `DS*`/`DP*` sound import and `WAV` preview.
 - `music` — `D_*` music import (`MUS`/MIDI) and `MIDI` preview.
 - `render` — `render_topdown`, `render_minimap`, the `render_view` column-caster view, and the session's render settings.
-- `defs` — the game thing/special/sector tables, overlaid with DEHACKED/DECORATE/ZScript/MAPINFO definitions.
+- `defs` — the game thing/special/sector tables, overlaid with DEHACKED/DECORATE/ZScript/MAPINFO definitions; the `uzdoom` engine folds its specials overlay into the Hexen table.
 - `scripts` — read and patch `DEHACKED`/`DECORATE`/`ZSCRIPT` lumps.
 - `inspect` — `diff_wads` between session views or files; `optimize_wad` strips redundant lumps.
 

@@ -17,7 +17,7 @@ use rmcp::{ErrorData, tool, tool_router};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::defs::{Definitions, definitions_for};
+use crate::defs::{Definitions, hexen_specials_for};
 use crate::error::CyberError;
 use crate::named::parse_named;
 use crate::server::Cyberdemon;
@@ -26,7 +26,7 @@ use crate::state::AppState;
 use crate::tools::maps::common;
 use crate::tools::themes::merged_stock;
 use crate::tools::{parse_limit, reply};
-use crate::wad::game::{Game, sky_flat};
+use crate::wad::game::sky_flat;
 use crate::wad::map::validate::{self, Context, Issue, ResourceIndex, Severity};
 use crate::wad::name::LumpName;
 
@@ -72,8 +72,9 @@ pub(in crate::tools) struct Tables {
     /// loaded archives' custom things and specials overlaid (what the
     /// thing and `Doom`-family special checks consult).
     definitions: Definitions,
-    /// The `Hexen` specials table: what `Hexen`-family maps check their
-    /// specials against whatever game the session detected.
+    /// The `Hexen` specials overlaid with the session engine's rows: what
+    /// `Hexen`-family maps check their specials against, whatever game the
+    /// session detected.
     hexen_specials: Definitions,
 }
 
@@ -96,17 +97,18 @@ impl Tables {
 
 /// Read `session`'s validation tables: the detected game's definitions
 /// overlaid with the merged view's DEHACKED, DECORATE, `ZScript` and
-/// MAPINFO customs, plus the built-in `Hexen` specials. Shared with
-/// `build_map_from_plan`'s `finalize` pass.
+/// MAPINFO customs, plus the `Hexen` specials overlaid with the rows of
+/// the session's engine. Shared with `build_map_from_plan`'s `finalize`
+/// pass.
 ///
 /// # Errors
 ///
-/// [`Session::definitions`]' read errors and [`definitions_for`]' refusal
-/// for malformed definition data.
+/// [`Session::definitions`]' read errors and [`hexen_specials_for`]'
+/// refusal for malformed definition data.
 pub(in crate::tools) fn session_tables(session: &Session) -> Result<Tables, CyberError> {
     Ok(Tables {
         definitions: session.definitions()?,
-        hexen_specials: definitions_for(Game::Hexen)?,
+        hexen_specials: hexen_specials_for(session.engine())?,
     })
 }
 

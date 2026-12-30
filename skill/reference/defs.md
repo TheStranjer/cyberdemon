@@ -20,6 +20,11 @@ linedef specials and 46 sector types; Hexen actions are plain numbers too
 script arguments in `args`, `arg1` first. Strife and an unidentified
 session fall back to the DOOM II rows, with a warning saying so.
 
+On top of the game tables, engine overlays live under
+`data/engines/<name>/`: `UZDoom` ships 81 linedef specials (the first half
+of the ZDoom action set, numbers 9-190) that fold into the Hexen specials
+table for `uzdoom`-targeting sessions — see `get_linedef_specials` below.
+
 All three tools share the `game` argument: `"doom"`, `"doom2"`,
 `"heretic"` or `"hexen"`, defaulting to the game detected from the
 session (see `reference/session.md`), with DOOM II standing for an
@@ -132,12 +137,14 @@ blocks.
   e.g. exits); the text is passed through from the table unchanged. `args`
   lists the argument names in order (index 0 is `arg1`); it is empty for
   the Doom-family tables and fills in for Hexen specials, which take up to
-  five script arguments.
+  five script arguments. `engine` appears only on engine overlay rows
+  (below); the game tables' own rows carry no `engine` key.
 - Arguments (all optional): `game` (see above), `family` (`"doom"` or
   `"hexen"`, below), `category` (case-insensitive prefix, e.g. `"Doors"`,
   `"Floors/"`), `search` (case-insensitive name substring), `special`
   (exact number; unknown numbers return an empty list, not an error —
-  unless the number is generalized, below).
+  unless the number is generalized, below), `engine` (`"vanilla"` or
+  `"uzdoom"`, below).
 - Returns:
 
   ```json
@@ -169,6 +176,27 @@ blocks.
     "args": ["Sector Tag", "Speed", "Delay", "Lock"]
   }
   ```
+
+### Engine overlays on the Hexen table
+
+`engine` (`"vanilla"` or `"uzdoom"`, any case; default: the session's
+engine, see `reference/engines.md`) selects the engine overlay of the
+**Hexen** table — the table `family: "hexen"` or a Hexen game lists.
+`uzdoom` folds the 81 UZDoom specials the Hexen table lacks into it (167
+rows, still sorted by number), and every folded row carries
+`"engine": "uzdoom"`; the table's own rows carry no `engine` key. The
+overlay applies to the Hexen table only: the Doom-family tables never take
+its rows, and passing `engine` there changes nothing.
+
+With the default `vanilla` engine, looking up one `special` number the
+engine's table lacks but another engine knows answers the empty list plus
+a warning naming the engine that holds it:
+
+    special 160 is Sector_Set3DFloor in UZDoom: pass engine: "uzdoom"
+
+A number no engine knows stays a plain empty list with no warning, and a
+listing (no `special`) never warns. `validate_map` consults the same
+overlay for `Hexen`-family maps (see `reference/validate.md`).
 
 ### Generalized decoding
 

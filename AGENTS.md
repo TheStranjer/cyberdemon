@@ -221,7 +221,14 @@ src/
                   `BTreeMap` lookups built at assembly and kept true by the
                   overlay mutators `put_thing`, `remove_thing`, `thing_mut`
                   and `reindex_things`), with its tests in
-                  `defs/registry/tests.rs`, `defs/boom.rs` the generalized
+                  `defs/registry/tests.rs`, `defs/engine.rs` the engine
+                  overlays: the per-port special tables under
+                  `data/engines/<name>/`, every row stamped with its
+                  engine, `hexen_specials_for` folding an engine
+                  lineage's rows into the Hexen specials and
+                  `engine_special_owner` naming the engine a missing
+                  special belongs to, with its tests in
+                  `defs/engine/tests.rs`, `defs/boom.rs` the generalized
                   linedef and Boom sector-special bit unpackers,
                   `defs/custom.rs` the `CustomSources` text bundle and the
                   built-in < DEHACKED < DECORATE/ZScript (+ MAPINFO)
@@ -1743,7 +1750,12 @@ data/
                   `engines/uzdoom/fields_thing.tsv`, `fields_linedef.tsv`
                   and `fields_vertex.tsv` are the UDMF field schema
                   tables (`field type default note`, `-` for no default
-                  or note), read by `src/engine/fields.rs`.
+                  or note), read by `src/engine/fields.rs`;
+                  `engines/uzdoom/specials.tsv` is the UZDoom linedef-
+                  special table (the game column is `zdoom` on every row)
+                  that `hexen_specials_for` folds into the Hexen specials
+                  for UZDoom-targeting sessions, read by
+                  `src/defs/engine.rs`.
   xlat/           TSV translation tables embedded in the binary (each file
                   under the 64 KiB `large_include_file` budget), parsed by
                   `src/wad/map/xlat.rs` on the shared `src/defs/tsv.rs`

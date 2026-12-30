@@ -1,6 +1,7 @@
 //! The `defs` tool group as seen by a real MCP client: the embedded game
 //! definition tables, the session-detected default game, the filters, the
-//! Boom generalized and sector decodings, and the session custom definitions
+//! Boom generalized and sector decodings, the `UZDoom` engine overlay of
+//! the Hexen specials table, and the session custom definitions
 //! (DEHACKED, DECORATE, `ZScript` and MAPINFO).
 //!
 //! The helpers the tests share live here: the generalized floor value, the

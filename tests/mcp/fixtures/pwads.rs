@@ -119,6 +119,37 @@ pub fn pwad_map_formats(dir: &Path) -> PathBuf {
     write_wad(dir, "pwad-formats.wad", &wad)
 }
 
+/// A `PWAD` carrying the `zdoom` `UDMF` `MAP05` with the `UZDoom`-only
+/// special 160 on linedef 0.
+///
+/// The two-room map wears `Sector_Set3DFloor` so a validation run answers
+/// for it exactly when the session engine folds the row in: `UDMF` blocks
+/// skip the node-lump checks, so the special is the only row the run can
+/// add.
+///
+/// # Panics
+///
+/// Panics if the fixture map cannot be serialized or written.
+#[must_use]
+#[inline]
+pub fn pwad_zdoom_special(dir: &Path) -> PathBuf {
+    let mut map = two_room_map();
+    map.name = parsed("MAP05");
+    map.format = MapFormat::Udmf;
+    map.udmf_namespace = Some("zdoom".to_owned());
+    map.linedefs
+        .first_mut()
+        .expect("the fixture map has linedefs")
+        .special = 160_i32;
+    map.other = Vec::new();
+    let lumps = write_map(&map).expect("the fixture map serializes");
+    let wad = Wad {
+        kind: WadKind::Pwad,
+        lumps,
+    };
+    write_wad(dir, "pwad-zdoom-special.wad", &wad)
+}
+
 /// The DEHACKED text of the custom-definitions fixture: the Imp (mobj 12)
 /// moves to 20000 and gets a 10-unit radius (655360 in 16.16 fixed). The
 /// `#` comment lines inside the block must not close it.

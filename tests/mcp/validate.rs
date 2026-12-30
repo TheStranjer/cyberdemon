@@ -1,7 +1,9 @@
 //! The `validate` tool group as seen by a real MCP client:
 //! `validate_map`'s report over the fixtures, its breakage detection
 //! through the editing tools, the severity filter, the code selection, the
-//! paging limit, the definition awareness of loaded archives, the geometry
+//! paging limit, the definition awareness of loaded archives and the
+//! session engine (a `UZDoom` special is `unknown_special` until the
+//! session builds for `uzdoom`), the geometry
 //! and resource checks (the flat check speaks for a plane dressed in no
 //! flat at all and for a name no lump carries, and never for `F_SKY1`),
 //! the node-lump warnings around `build_all_nodes`.
@@ -17,7 +19,7 @@ mod tests {
 
     use crate::fixtures::{
         iwad, iwad_broken_map, iwad_heretic, iwad_hexen, pwad_custom_defs, pwad_map_formats,
-        two_room_map,
+        pwad_zdoom_special, two_room_map,
     };
     use crate::support::{call, call_err, connect};
 
@@ -447,6 +449,38 @@ mod tests {
             &["missing_coop_starts", "blockmap_missing"],
         )
         .await;
+    }
+
+    /// A `zdoom` `UDMF` map using the `UZDoom`-only special 160 answers
+    /// `unknown_special` — naming the engine and `set_engine` — until the
+    /// session builds for `uzdoom`, whose table holds the row.
+    #[tokio::test]
+    async fn an_engine_special_is_unknown_until_the_engine_is_set() {
+        let dir = tempfile::tempdir().expect("a scratch directory");
+        let client = plain_iwad(dir.path()).await;
+        let extra = pwad_zdoom_special(dir.path());
+        call(
+            &client,
+            "open_wad",
+            json!({ "path": extra.display().to_string() }),
+        )
+        .await;
+        let report = call(&client, "validate_map", json!({ "map": "MAP05" })).await;
+        let unknown = issue(&report, "unknown_special");
+        let message = unknown["message"].as_str().expect("a message");
+        assert!(
+            message.contains("160")
+                && message.contains("Sector_Set3DFloor")
+                && message.contains("UZDoom")
+                && message.contains("set_engine"),
+            "the message names the number, the row, the engine and the fix: {message}"
+        );
+        call(&client, "set_engine", json!({ "engine": "uzdoom" })).await;
+        let after = call(&client, "validate_map", json!({ "map": "MAP05" })).await;
+        assert!(
+            !issue_codes(&after).contains(&"unknown_special".to_owned()),
+            "the engine's table knows 160: {after}"
+        );
     }
 
     #[tokio::test]

@@ -215,8 +215,9 @@ pub struct Context<'defs> {
     /// archives' customs, and the detected game's specials table (the
     /// `Doom`-family checks' table).
     pub definitions: &'defs Definitions,
-    /// The `Hexen` specials table: the `unknown_special` check of a
-    /// `Hexen`-family map consults it whatever game the session detected.
+    /// The `Hexen` specials overlaid with the session engine's rows: the
+    /// `unknown_special` check of a `Hexen`-family map consults it
+    /// whatever game the session detected.
     pub hexen_specials: &'defs Definitions,
     /// What the merged view provides as textures and flats, for the
     /// resource checks.

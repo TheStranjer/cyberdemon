@@ -24,12 +24,12 @@
 //! [`leading_namespace`], [`decimal_to_rounded_int`] and [`has_fraction`]
 //! entry points with the
 //! failures they report, the token position and the writer helpers stay
-//! here; reading the characters is the private `cursor` module, running the
-//! grammar over them the private `parser` one and the decimal literal
-//! arithmetic the private `decimal` one. All three are implementation
+//! here; reading the characters is the `cursor` module, which `usdf` shares,
+//! running the grammar over them the private `parser` one and the decimal
+//! literal arithmetic the private `decimal` one. All three are implementation
 //! details of the entry points above.
 
-mod cursor;
+pub(in crate::wad) mod cursor;
 mod decimal;
 mod parser;
 
@@ -246,13 +246,14 @@ fn out_of_range(text: &str) -> CyberError {
     CyberError::Format(format!("the value '{text}' does not fit into an i64"))
 }
 
-/// The position of a token, for messages.
+/// The position of a token, for messages. Shared with the `USDF` parser,
+/// which reports its own failures at these lines and columns.
 #[derive(Clone, Copy, Debug)]
-struct Pos {
+pub(in crate::wad) struct Pos {
     /// The 1-based line.
-    line: usize,
+    pub(in crate::wad) line: usize,
     /// The 1-based column, counted in characters.
-    col: usize,
+    pub(in crate::wad) col: usize,
 }
 
 /// A `UDMF` parse failure at `pos`, as a client sees it.

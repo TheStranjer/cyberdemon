@@ -9,12 +9,14 @@ use super::edit::{
     EditPlan, EditThingParams, edited_thing, has_change, new_angle, new_coord, validate_edit,
 };
 use super::{
-    AddThingParams, DEGREES, TYPE_MAX, add_in_place, check_binary_ranges, check_doom_plain,
-    default_bits, new_thing,
+    AddThingParams, DEGREES, TYPE_MAX, add_in_place, add_kind, check_binary_ranges,
+    check_doom_plain, default_bits, new_thing,
 };
+use crate::defs::{Definitions, definitions_for};
 use crate::error::CyberError;
 use crate::tools::maps::params::{EditBits, fits_field};
 use crate::wad::classify::MapFormat;
+use crate::wad::game::Game;
 use crate::wad::map::consts::{COORD_MAX, COORD_MIN};
 use crate::wad::map::{FlagFamily, Map, Thing};
 use crate::wad::name::LumpName;
@@ -200,7 +202,7 @@ fn binary_ranges_are_checked_and_udmf_is_unbounded() {
 #[test]
 fn new_things_take_defaults_and_normalised_angles() {
     let args = add_args(r#"{"type": 3001, "x": 8, "y": -8, "angle": 450}"#);
-    let doom = new_thing(&args, FlagFamily::Doom).expect("a plain Doom thing");
+    let doom = new_thing(&args, 3_001, FlagFamily::Doom).expect("a plain Doom thing");
     assert_eq!(
         (doom.kind, doom.x, doom.y, doom.angle),
         (3_001_i32, 8_i32, -8_i32, 90_i32),
@@ -212,12 +214,33 @@ fn new_things_take_defaults_and_normalised_angles() {
         r#"{"type": 1, "x": 0, "y": 0, "flags": ["ambush", "class1"], "z": 8, "tid": 3,
                 "special": 1, "args": [1, 2, 3, 4, 5]}"#,
     );
-    let hexen = new_thing(&named, FlagFamily::Hexen).expect("named flags");
+    let hexen = new_thing(&named, 1, FlagFamily::Hexen).expect("named flags");
     assert_eq!(hexen.flags, 8_u32 | 32_u32, "ambush|class1 from the table");
     assert_eq!(hexen.tid, 3_i32, "the parameters pass through");
     let plain_args = add_args(r#"{"type": 1, "x": 0, "y": 0}"#);
-    let spawned = new_thing(&plain_args, FlagFamily::Hexen).expect("defaults resolve");
+    let spawned = new_thing(&plain_args, 1, FlagFamily::Hexen).expect("defaults resolve");
     assert_eq!(spawned.flags, 2_023_u32, "the Hexen default is 0x7E7");
+}
+
+#[test]
+fn the_add_kind_resolves_numbers_and_names() {
+    let defs: Definitions = definitions_for(Game::Doom).expect("the tables parse");
+    let number = add_kind(&add_args(r#"{"type": 3001, "x": 0, "y": 0}"#).kind, &defs)
+        .expect("a number passes through");
+    assert_eq!(number, 3_001_i32, "the doomednum as given");
+    let named = add_kind(&add_args(r#"{"type": "Imp", "x": 0, "y": 0}"#).kind, &defs)
+        .expect("the definition name resolves");
+    assert_eq!(named, 3_001_i32, "to the row's doomednum");
+    let unknown = add_kind(
+        &add_args(r#"{"type": "platypus", "x": 0, "y": 0}"#).kind,
+        &defs,
+    )
+    .expect_err("nothing defines it");
+    assert_eq!(code(&unknown), "invalid_argument", "unknown name code");
+    assert!(
+        unknown.to_string().contains("platypus"),
+        "the name is named: {unknown}"
+    );
 }
 
 #[test]
@@ -297,7 +320,7 @@ fn an_added_thing_never_touches_the_geometry() {
     );
     map.things.push(plain(0_i32, 0_i32, 1_i32));
     let args = add_args(r#"{"type": 3004, "x": 16, "y": 16}"#);
-    let row = add_in_place(&mut map, &args).expect("the thing appends");
+    let row = add_in_place(&mut map, &args, 3_004).expect("the thing appends");
     assert_eq!(row.index, 1_usize, "after the existing one");
     assert_eq!(map.things.len(), 2, "and the list grew by one");
     assert!(map.vertices.is_empty(), "geometry stayed untouched");
@@ -311,14 +334,14 @@ fn a_doom_namespace_udmf_map_takes_the_plain_rule_without_binary_ranges() {
     );
     map.udmf_namespace = Some("doom".to_owned());
     let wide = add_args(r#"{"type": 70000, "x": 40000, "y": 0}"#);
-    let row = add_in_place(&mut map, &wide).expect("UDMF stores wide values");
+    let row = add_in_place(&mut map, &wide, 70_000).expect("UDMF stores wide values");
     assert_eq!(row.detail.kind, 70_000_i32, "no u16 cap in TEXTMAP");
     assert_eq!(
         row.detail.flags, 7_u32,
         "the doom namespace is the Doom family"
     );
     let tidied = add_args(r#"{"type": 1, "x": 0, "y": 0, "tid": 3}"#);
-    let error = add_in_place(&mut map, &tidied).expect_err("the tid refuses there too");
+    let error = add_in_place(&mut map, &tidied, 1).expect_err("the tid refuses there too");
     assert_eq!(code(&error), "invalid_argument", "namespace family code");
     assert_eq!(map.things.len(), 1, "and nothing appended");
 }

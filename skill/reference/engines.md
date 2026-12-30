@@ -11,9 +11,12 @@ The session's engine is session state, like the render settings and the
 texture theme: it is not part of any WAD, not undoable, and opening or
 saving archives does not reset it. It starts at `vanilla` — any port, only
 the features every engine shares — and `get_session_info` reports it under
-`engine`. Port-only tools refuse with `conflict` while it lacks their
-feature; the refusal names the capability, the engine the call targets and
-the engines that do carry it, with a hint like:
+`engine`. Switching it drops the cached definitions: `get_thing_types`
+(and every tool that resolves thing names or validates types) answers
+with the new engine's rows at once, its editor things folded in. Port-only
+tools refuse with `conflict` while it lacks their feature; the refusal
+names the capability, the engine the call targets and the engines that do
+carry it, with a hint like:
 
 ```
 pass engine: "uzdoom", or call set_engine once if the project targets UZDoom

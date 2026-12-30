@@ -77,10 +77,15 @@ rows deserve a look. Run the check list again after every round of fixes
 ## What "known" means
 
 - **Thing types** check against the session's definitions: the detected
-  game's table (`get_thing_types`, `reference/defs.md`) overlaid with the
-  loaded archives' `DEHACKED`, `DECORATE`, `ZScript` and MAPINFO customs.
-  A total conversion's own doomednums stay quiet; a monster the loaded
-  `DEHACKED` moved away warns.
+  game's table (`get_thing_types`, `reference/defs.md`) folded with the
+  **session engine's** thing rows and overlaid with the loaded archives'
+  `DEHACKED`, `DECORATE`, `ZScript` and MAPINFO customs. A total
+  conversion's own doomednums stay quiet; a monster the loaded
+  `DEHACKED` moved away warns. On a type the consulted table lacks but
+  another engine's overlay knows, the `unknown_thing_type` message also
+  names the engine, the thing and the `set_engine` call that folds it in
+  (a `zdoom` map using the `UZDoom`-only type 9025 is clean once the
+  session builds for `uzdoom`).
 - **Specials** check against the map's own **flag family** table: binary
   `Doom` and the `doom`/`heretic`/`strife` `UDMF` namespaces use the
   detected game's table and also accept the Boom generalized range

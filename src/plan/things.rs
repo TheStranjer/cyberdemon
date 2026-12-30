@@ -478,6 +478,7 @@ mod tests {
             hanging: false,
             game: "doom".to_owned(),
             source: "test".to_owned(),
+            engine: None,
         }
     }
 

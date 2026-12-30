@@ -14,7 +14,8 @@ use crate::defs::registry::game_label;
 use crate::defs::{
     Definitions, Generalized, SectorDecoded, SectorFamily, SectorFlag, SectorTypeDef, SpecialDef,
     ThingDef, decode_generalized_linedef, decode_sector_special, definitions_for,
-    engine_special_owner, hexen_specials_for, is_generalized, session_definitions,
+    definitions_for_engine, engine_special_owner, engine_thing_owner, hexen_specials_for,
+    is_generalized, session_definitions,
 };
 use crate::engine::Engine;
 use crate::error::CyberError;
@@ -52,6 +53,15 @@ struct GetThingTypesParams {
     /// to true; false answers from the built-in tables alone.
     #[serde(default)]
     include_custom: Option<bool>,
+    /// The engine the thing list builds for: `"vanilla"` or `"uzdoom"`,
+    /// matched case-insensitively. Defaults to the session's engine (see
+    /// `set_engine`). `"uzdoom"` folds the `UZDoom` editor things —
+    /// cameras, dynamic lights, slope makers, map spots and ambient
+    /// sounds — into the list, the game's own row of a number staying;
+    /// and a `type` lookup the resolved engine's table lacks but another
+    /// engine knows warns which engine holds it and names `set_engine`.
+    #[serde(default)]
+    engine: Option<String>,
 }
 
 /// One thing type as the tool reports it.
@@ -74,6 +84,10 @@ struct ThingEntry {
     /// Where the row came from: `"builtin"`, `"dehacked"`, `"decorate"`
     /// or `"zscript"`.
     source: String,
+    /// The engine whose overlay table the row comes from (`"uzdoom"`);
+    /// absent for the game tables' own rows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    engine: Option<Engine>,
 }
 
 impl ThingEntry {
@@ -88,6 +102,7 @@ impl ThingEntry {
             category: def.category.clone(),
             hanging: def.hanging,
             source: def.source.clone(),
+            engine: def.engine,
         }
     }
 }
@@ -472,28 +487,31 @@ fn generalized_for(game: Game, special: Option<u32>) -> Option<GeneralizedEntry>
     decode_generalized_linedef(value).map(GeneralizedEntry::of)
 }
 
-/// `get_thing_types`' work: resolve the game, take its definitions — the
-/// built-in tables overlaid with the session's custom sources unless
-/// `include_custom` is false — and keep the rows the filters select, in
-/// ascending type order.
+/// `get_thing_types`' work: resolve the game and the engine, take their
+/// definitions — the built-in tables folded with the engine's thing rows
+/// and the session's custom sources unless `include_custom` is false —
+/// and keep the rows the filters select, in ascending type order. A
+/// `type` lookup the resolved table lacks but another engine's overlay
+/// knows warns which engine holds it.
 ///
 /// # Errors
 ///
-/// [`resolve_game`]'s errors, [`session_definitions`]'s collection error
-/// for the merged scope, and their [`CyberError::Internal`] for malformed
-/// embedded data.
+/// [`resolve_game`]'s and [`resolve_engine`]'s errors,
+/// [`session_definitions`]'s collection error for the merged scope, and
+/// their [`CyberError::Internal`] for malformed embedded data.
 fn thing_types_report(
     state: &AppState,
     args: &GetThingTypesParams,
 ) -> Result<ThingTypesReport, CyberError> {
     let game = resolve_game(state, args.game.as_deref())?;
+    let engine = state.with_session(|session| resolve_engine(session, args.engine.as_deref()))?;
     let defs = if args.include_custom.unwrap_or(true) {
         let (sources, notes) = state.with_session(|session| session.custom_sources())?;
-        let mut overlaid = session_definitions(game, &sources)?;
+        let mut overlaid = session_definitions(game, engine, &sources)?;
         overlaid.warnings.extend(notes);
         overlaid
     } else {
-        definitions_for(game)?
+        definitions_for_engine(game, engine)?
     };
     let category = args.category.as_deref().map(str::to_ascii_lowercase);
     let search = args.search.as_deref().map(str::to_ascii_lowercase);
@@ -504,12 +522,36 @@ fn thing_types_report(
         .map(ThingEntry::of)
         .collect();
     let count = things.len();
+    let engine_note = other_engine_thing_note(args.r#type, &defs);
+    let mut warnings = defs.warnings;
+    warnings.extend(engine_note);
     Ok(ThingTypesReport {
         game,
         count,
         things,
-        warnings: defs.warnings,
+        warnings,
     })
+}
+
+/// The warning a `type` lookup earns when the table it consulted — the
+/// game's thing rows folded with the resolved engine's — lacks the number
+/// but another engine's overlay knows it: the number, its name, the
+/// engine that carries it and the `set_engine` call that folds it in (the
+/// `engine` parameter lists it for this call alone).
+fn other_engine_thing_note(kind: Option<u32>, defs: &Definitions) -> Option<String> {
+    let wanted = kind?;
+    if defs.thing(wanted).is_some() {
+        return None;
+    }
+    let (owner, row) = engine_thing_owner(wanted)?;
+    Some(format!(
+        "thing {wanted} is {} in {}: call set_engine with \"{}\", or pass engine: \"{}\" to \
+         get_thing_types",
+        row.name,
+        owner.label(),
+        owner.name(),
+        owner.name()
+    ))
 }
 
 /// The warning a `special` lookup earns when the table it consults — the
@@ -625,7 +667,7 @@ fn sector_specials_report(
 impl Cyberdemon {
     /// Lists the thing types known for a game.
     #[tool(
-        description = "Lists the game's thing types - editor numbers, names, sprites, frames, radii, categories - from the tables embedded in the server, by default overlaid with the session's custom definitions (DEHACKED, DECORATE, ZScript, MAPINFO). Filters: search (name substring), category prefix, exact type. Use it whenever a tool wants a thing type or name: add_thing, place_things, replace_thing_type."
+        description = "Lists the game's thing types - editor numbers, names, sprites, frames, radii, categories - from the tables embedded in the server, by default overlaid with the session's custom definitions (DEHACKED, DECORATE, ZScript, MAPINFO). Filters: search (name substring), category prefix, exact type. engine selects the engine overlay (\"uzdoom\" folds UZDoom's editor things in; default: the session's engine). Use it whenever a tool wants a thing type or name: add_thing, place_things, replace_thing_type."
     )]
     fn get_thing_types(
         &self,
@@ -660,10 +702,10 @@ impl Cyberdemon {
 #[cfg(test)]
 mod tests {
     use super::{
-        detected_game, family_note, is_doom_family, other_engine_note, parse_family, parse_game,
-        sector_family, specials_table_game,
+        detected_game, family_note, is_doom_family, other_engine_note, other_engine_thing_note,
+        parse_family, parse_game, sector_family, specials_table_game,
     };
-    use crate::defs::{SectorFamily, definitions_for, hexen_specials_for};
+    use crate::defs::{SectorFamily, definitions_for, definitions_for_engine, hexen_specials_for};
     use crate::engine::Engine;
     use crate::state::AppState;
     use crate::wad::game::Game;
@@ -846,6 +888,43 @@ mod tests {
         assert!(
             other_engine_note(Some(4321), &uzdoom).is_none(),
             "an invented number stays silent for every engine"
+        );
+    }
+
+    #[test]
+    fn the_thing_note_names_the_engine_holding_a_missing_type() {
+        let doom = definitions_for(Game::Doom2).expect("the embedded table is valid");
+        let note = other_engine_thing_note(Some(9_025), &doom).expect("UZDoom knows 9025");
+        assert_eq!(
+            note,
+            "thing 9025 is SecurityCamera in UZDoom: call set_engine with \"uzdoom\", or pass \
+             engine: \"uzdoom\" to get_thing_types",
+            "the note names the number, the row, the engine and the parameter"
+        );
+        assert!(
+            other_engine_thing_note(Some(3_001), &doom).is_none(),
+            "a Doom row needs no note"
+        );
+        assert!(
+            other_engine_thing_note(None, &doom).is_none(),
+            "a listing looks nothing up"
+        );
+        assert!(
+            other_engine_thing_note(Some(4_242), &doom).is_none(),
+            "no engine knows an invented type"
+        );
+    }
+
+    #[test]
+    fn the_uzdoom_folded_thing_table_answers_without_a_note() {
+        let uzdoom = definitions_for_engine(Game::Doom2, Engine::Uzdoom).expect("the fold builds");
+        assert!(
+            other_engine_thing_note(Some(9_025), &uzdoom).is_none(),
+            "the engine's own table holds the row"
+        );
+        assert!(
+            other_engine_thing_note(Some(4_242), &uzdoom).is_none(),
+            "an invented type stays silent for every engine"
         );
     }
 }

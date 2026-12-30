@@ -3,11 +3,14 @@
 //! Heretic tables standing up too, the explicit `game` picks and their
 //! refusals, and the `category`, `search` and `type` filters over each table
 //! with the sorted rows, the hanging flag, the full entry shape and the empty
-//! list a filter combination can narrow to.
+//! list a filter combination can narrow to. The `UZDoom` engine overlay rides
+//! the same surface: its editor things listed and placeable, the vanilla
+//! warning naming the engine, the engine switch changing the list at once,
+//! the validation message and the project class winning a shared number.
 
-use serde_json::json;
+use serde_json::{Value, json};
 
-use crate::defs::types;
+use crate::defs::{single_row, types, warns};
 use crate::fixtures::{iwad, iwad_heretic};
 use crate::support::{call, call_err, connect};
 
@@ -339,4 +342,180 @@ async fn filters_combine_with_the_exact_type() {
     )
     .await;
     assert_eq!(report["count"].as_u64(), Some(0), "the Imp is no weapon");
+}
+
+/// The messages of a validate report's issues carrying `code`.
+fn issue_messages(report: &Value, code: &str) -> Vec<String> {
+    report["issues"]
+        .as_array()
+        .expect("issues is an array")
+        .iter()
+        .filter(|row| row["code"] == json!(code))
+        .filter_map(|row| row["message"].as_str().map(str::to_owned))
+        .collect()
+}
+
+#[tokio::test]
+async fn the_uzdoom_engine_lists_and_places_its_editor_things() {
+    let dir = tempfile::tempdir().expect("a scratch directory");
+    let client = connect().await;
+    let base = iwad(dir.path());
+    call(
+        &client,
+        "open_iwad",
+        json!({ "path": base.display().to_string() }),
+    )
+    .await;
+    call(&client, "set_engine", json!({ "engine": "uzdoom" })).await;
+    let report = call(&client, "get_thing_types", json!({ "type": 9_025_i64 })).await;
+    let camera = single_row(&report);
+    assert_eq!(camera["name"], json!("SecurityCamera"), "the folded row");
+    assert_eq!(camera["engine"], json!("uzdoom"), "and says which engine");
+    assert_eq!(camera["sprite"], json!(""), "the marker sprite");
+    assert_eq!(camera["frame"], json!("-"), "and its frame");
+    let by_name = call(
+        &client,
+        "add_thing",
+        json!({ "type": "SecurityCamera", "x": 64_i32, "y": 64_i32 }),
+    )
+    .await;
+    assert_eq!(
+        by_name["thing"]["type"],
+        json!(9_025_i64),
+        "the name places it"
+    );
+    let by_number = call(
+        &client,
+        "add_thing",
+        json!({ "type": 9_800_i64, "x": 96_i32, "y": 64_i32 }),
+    )
+    .await;
+    assert_eq!(
+        by_number["thing"]["type"],
+        json!(9_800_i64),
+        "and the number"
+    );
+}
+
+#[tokio::test]
+async fn vanilla_warns_which_engine_holds_an_engine_type() {
+    let client = connect().await;
+    let report = call(&client, "get_thing_types", json!({ "type": 9_025_i64 })).await;
+    assert_eq!(report["count"].as_u64(), Some(0), "vanilla lists nothing");
+    assert_eq!(report["things"], json!([]), "an empty list");
+    assert!(
+        warns(&report["warnings"], "SecurityCamera"),
+        "the warning names the thing: {}",
+        report["warnings"]
+    );
+    assert!(
+        warns(&report["warnings"], "UZDoom"),
+        "and the engine that holds it: {}",
+        report["warnings"]
+    );
+    assert!(
+        warns(&report["warnings"], "set_engine"),
+        "and the call that folds it in: {}",
+        report["warnings"]
+    );
+    let explicit = call(
+        &client,
+        "get_thing_types",
+        json!({ "type": 9_025_i64, "engine": "uzdoom" }),
+    )
+    .await;
+    assert_eq!(
+        single_row(&explicit)["engine"],
+        json!("uzdoom"),
+        "the parameter folds it in for this call"
+    );
+    let (code, _, _) = call_err(
+        &client,
+        "add_thing",
+        json!({ "type": "SecurityCamera", "x": 0_i32, "y": 0_i32 }),
+    )
+    .await;
+    assert_eq!(
+        code, "invalid_argument",
+        "vanilla's definitions know no such name"
+    );
+}
+
+#[tokio::test]
+async fn set_engine_changes_the_thing_list_at_once() {
+    let client = connect().await;
+    let plain = call(&client, "get_thing_types", json!({})).await;
+    assert!(!types(&plain).contains(&9025), "vanilla has no camera");
+    call(&client, "set_engine", json!({ "engine": "uzdoom" })).await;
+    let folded = call(&client, "get_thing_types", json!({})).await;
+    assert!(
+        types(&folded).contains(&9025),
+        "the switch folds the rows in at once"
+    );
+    call(&client, "set_engine", json!({ "engine": "vanilla" })).await;
+    let back = call(&client, "get_thing_types", json!({})).await;
+    assert!(!types(&back).contains(&9025), "and back out again");
+}
+
+#[tokio::test]
+async fn validate_names_the_engine_for_an_engine_only_type() {
+    let dir = tempfile::tempdir().expect("a scratch directory");
+    let client = connect().await;
+    let base = iwad(dir.path());
+    call(
+        &client,
+        "open_iwad",
+        json!({ "path": base.display().to_string() }),
+    )
+    .await;
+    call(
+        &client,
+        "add_thing",
+        json!({ "type": 9_800_i64, "x": 64_i32, "y": 64_i32 }),
+    )
+    .await;
+    let report = call(&client, "validate_map", json!({ "map": "MAP01" })).await;
+    let warned: Vec<String> = issue_messages(&report, "unknown_thing_type")
+        .into_iter()
+        .filter(|message| message.contains("9800"))
+        .collect();
+    assert_eq!(warned.len(), 1, "the light warns under vanilla: {warned:?}");
+    let message = &warned[0];
+    assert!(message.contains("PointLight"), "names the thing: {message}");
+    assert!(message.contains("UZDoom"), "names the engine: {message}");
+    assert!(message.contains("set_engine"), "names the call: {message}");
+    call(&client, "set_engine", json!({ "engine": "uzdoom" })).await;
+    let folded = call(&client, "validate_map", json!({ "map": "MAP01" })).await;
+    let quiet: Vec<String> = issue_messages(&folded, "unknown_thing_type")
+        .into_iter()
+        .filter(|text| text.contains("9800"))
+        .collect();
+    assert!(
+        quiet.is_empty(),
+        "the uzdoom fold knows the light: {quiet:?}"
+    );
+}
+
+#[tokio::test]
+async fn a_project_class_wins_the_engine_number() {
+    let client = connect().await;
+    call(
+        &client,
+        "add_lump",
+        json!({
+            "name": "DECORATE",
+            "text": "actor TicketCam 9025 { radius 40 }"
+        }),
+    )
+    .await;
+    call(&client, "set_engine", json!({ "engine": "uzdoom" })).await;
+    let report = call(&client, "get_thing_types", json!({ "type": 9_025_i64 })).await;
+    let row = single_row(&report);
+    assert_eq!(row["name"], json!("TicketCam"), "the project class wins");
+    assert_eq!(row["radius"], json!(40_i64), "with its own radius");
+    assert_eq!(row["source"], json!("decorate"), "and says so");
+    assert!(
+        row.get("engine").is_none(),
+        "the custom row carries no engine stamp: {row}"
+    );
 }

@@ -110,6 +110,23 @@ fn an_empty_sprite_is_accepted() {
 }
 
 #[test]
+fn a_marker_sprite_is_accepted_as_no_sprite() {
+    let text = "type\tname\tsprite\tframe\tradius\tcategory\tflags\tgame\n\
+                9025\tSecurityCamera\t-\t-\t16\tCameras\t-\tzdoom\n";
+    let rows = parse_thing_table(text).expect("the marker row is valid");
+    let row = rows.first().expect("one row");
+    assert_eq!(row.sprite, "", "the dash sprite parses to no sprite");
+    assert_eq!(
+        row.frame, '-',
+        "the dash frame passes through as its character"
+    );
+    assert!(
+        row.engine.is_none(),
+        "the game tables parse without an engine stamp"
+    );
+}
+
+#[test]
 fn a_sprite_of_the_wrong_length_is_rejected() {
     let text = "type\tname\tsprite\tframe\tradius\tcategory\tflags\tgame\n\
                 3001\tImp\tTROOO\tA\t20\tMonsters\t-\tdoom\n";

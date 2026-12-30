@@ -26,6 +26,7 @@ fn thing_def(kind: u32, name: &str) -> ThingDef {
         hanging: false,
         game: "doom".to_owned(),
         source: "test".to_owned(),
+        engine: None,
     }
 }
 

@@ -211,7 +211,10 @@ src/
                   embedded defs, theme, translation and mobj table parses,
                   `defs/table.rs` the definition-table parser producing
                   `ThingDef`, `SpecialDef` and `SectorTypeDef` rows through
-                  that reader and classifying each row's editor category
+                  that reader (a thing row carries its overlay `engine`,
+                  `None` for the game tables, and a `-` sprite parses to
+                  no sprite — the marker engine things draw as) and
+                  classifying each row's editor category
                   into the `Category` enum once (`Category::parse` owns the
                   category path words), with that module's tests in
                   `defs/table/tests.rs`, `defs/registry.rs` the
@@ -222,17 +225,22 @@ src/
                   overlay mutators `put_thing`, `remove_thing`, `thing_mut`
                   and `reindex_things`), with its tests in
                   `defs/registry/tests.rs`, `defs/engine.rs` the engine
-                  overlays: the per-port special tables under
+                  overlays: the per-port special and thing tables under
                   `data/engines/<name>/`, every row stamped with its
                   engine, `hexen_specials_for` folding an engine
-                  lineage's rows into the Hexen specials and
-                  `engine_special_owner` naming the engine a missing
-                  special belongs to, with its tests in
+                  lineage's special rows into the Hexen specials,
+                  `definitions_for_engine`/`overlay_engine_things` folding
+                  an engine lineage's thing rows into a game's thing table
+                  (the game's row of a number staying) and
+                  `engine_special_owner`/`engine_thing_owner` naming the
+                  engine a missing special or type belongs to, with its
+                  tests in
                   `defs/engine/tests.rs`, `defs/boom.rs` the generalized
                   linedef and Boom sector-special bit unpackers,
                   `defs/custom.rs` the `CustomSources` text bundle and the
-                  built-in < DEHACKED < DECORATE/ZScript (+ MAPINFO)
-                  overlay, `defs/dehacked.rs` the `Thing <n>` block subset
+                  built-in < engine < DEHACKED < DECORATE/ZScript
+                  (+ MAPINFO) overlay, `defs/dehacked.rs` the `Thing <n>`
+                  block subset
                   over the embedded `deh_mobj.tsv` map, read through the
                   shared `dehacked_edit::parse`, `defs/decorate.rs`
                   the tokenising DECORATE `actor` reader, `defs/zscript.rs`
@@ -548,7 +556,8 @@ src/
                   redo, dirty state, the cap and the batch scope with its
                   folds, rollbacks and refusals), `session/tests/cache.rs`
                   (one merge for repeated reads, invalidation on every
-                  mutation path, the definitions cache, the cold clone, the
+                  mutation path including the engine switch, the
+                  definitions cache, the cold clone, the
                   `Slot` error policy and the `map_owners` table) and
                   `session/tests/state.rs` (the active map, the render
                   settings and theme, the layer-only view, game detection and
@@ -753,7 +762,9 @@ src/
                   for both message forms, the PK3 inner path and the
                   duplicate merge) with the group's unit tests in
                   `engine_check/tests.rs`,
-                  `tools/edit_things.rs` with
+                  `tools/edit_things.rs` (the `add_thing` doomednum-or-
+                  name `type` resolved through the session definitions,
+                  its family and range rules and the append step) with
                   `edit_things/edit.rs` (the `edit_thing` request, report,
                   flag plan and edit steps, whose unit tests are
                   `edit_things/tests.rs`),
@@ -1801,6 +1812,12 @@ data/
                   special table (the game column is `zdoom` on every row)
                   that `hexen_specials_for` folds into the Hexen specials
                   for UZDoom-targeting sessions, read by
+                  `src/defs/engine.rs`;
+                  `engines/uzdoom/things.tsv` is the UZDoom editor-things
+                  table (268 rows, the game column `zdoom` meaning every
+                  game, `-` sprite and frame for the marker rows) that
+                  `overlay_engine_things` folds into every game's thing
+                  table for UZDoom-targeting sessions, read by
                   `src/defs/engine.rs`.
   xlat/           TSV translation tables embedded in the binary (each file
                   under the 64 KiB `large_include_file` budget), parsed by

@@ -15,6 +15,7 @@ pub mod assets;
 pub mod audio;
 pub mod bsp;
 pub mod defs;
+pub mod engine;
 pub mod error;
 pub mod fixed;
 pub mod geom;

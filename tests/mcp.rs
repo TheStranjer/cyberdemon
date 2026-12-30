@@ -13,7 +13,10 @@
 //! session-group tests in `session`, the
 //! `save_wad` tests in `save`, the defs-group shared helpers in `defs` with
 //! its `defs/things`, `defs/custom`, `defs/specials` and `defs/sectors` topic
-//! tests, the `lumps`-group shared helpers in `lumps` with its `lumps/list`,
+//! tests, the `dialogue`-group tests in `dialogue` (the set/get round trip,
+//! the merge and `replace_all` policies, the lump order, the undo, the
+//! refusals and the save round trip), the `lumps`-group shared helpers in
+//! `lumps` with its `lumps/list`,
 //! `lumps/search`, `lumps/get`, `lumps/add`, `lumps/import`, `lumps/replace`,
 //! `lumps/remove`, `lumps/rename` and `lumps/reorder` topic tests, the
 //! map-edit infrastructure
@@ -133,6 +136,9 @@ mod convert;
 #[cfg(test)]
 #[path = "mcp/defs.rs"]
 mod defs;
+#[cfg(test)]
+#[path = "mcp/dialogue.rs"]
+mod dialogue;
 #[cfg(test)]
 #[path = "mcp/docs.rs"]
 mod docs;

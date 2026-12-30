@@ -64,6 +64,14 @@ pub const MACROS: LumpName = LumpName::padded(*b"MACROS\0\0");
 pub const TEXTMAP: LumpName = LumpName::padded(*b"TEXTMAP\0");
 /// The `ENDMAP` lump: the `UDMF` map block's end marker.
 pub const ENDMAP: LumpName = LumpName::padded(*b"ENDMAP\0\0");
+/// The `DIALOGUE` lump: a `UDMF` map block's `USDF` conversation document.
+///
+/// It sits between `TEXTMAP` and `ENDMAP` like any other block member:
+/// [`Map::other`] carries it, and the `UDMF` writer emits it before the
+/// end marker.
+///
+/// [`Map::other`]: crate::wad::map::Map::other
+pub const DIALOGUE: LumpName = LumpName::padded(*b"DIALOGUE");
 
 /// The `ENDOOM` lump: the exit screen text.
 pub const ENDOOM: LumpName = LumpName::padded(*b"ENDOOM\0\0");
@@ -167,7 +175,7 @@ mod tests {
     type Expected = (&'static str, LumpName, [u8; NAME_LEN]);
 
     /// Every constant paired with its word and bytes.
-    const EXPECTED: [Expected; 37] = [
+    const EXPECTED: [Expected; 38] = [
         ("PLAYPAL", PLAYPAL, *b"PLAYPAL\0"),
         ("COLORMAP", COLORMAP, *b"COLORMAP"),
         ("PNAMES", PNAMES, *b"PNAMES\0\0"),
@@ -193,6 +201,7 @@ mod tests {
         ("MACROS", MACROS, *b"MACROS\0\0"),
         ("TEXTMAP", TEXTMAP, *b"TEXTMAP\0"),
         ("ENDMAP", ENDMAP, *b"ENDMAP\0\0"),
+        ("DIALOGUE", DIALOGUE, *b"DIALOGUE"),
         ("ENDOOM", ENDOOM, *b"ENDOOM\0\0"),
         ("DEMO1", DEMO1, *b"DEMO1\0\0\0"),
         ("DEMO2", DEMO2, *b"DEMO2\0\0\0"),

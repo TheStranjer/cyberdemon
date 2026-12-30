@@ -1,6 +1,6 @@
 # Cyberdemon
 
-An [MCP](https://modelcontextprotocol.io) server that lets an LLM read, understand and edit Doom WADs over stdio. A session loads an `IWAD` plus read-only `PWAD` layers under one editable working archive, and ~137 tools inspect and change maps, graphics, audio and game definitions — every edit undoable, every result structured JSON, every large file (renders, sounds, uploads) delivered as a localhost `HTTP` URL so nothing big crosses the stdio channel. Two flagship workflows: a hand-drawn floor plan goes through `trace_sketch` (regions, gaps, marks and adjacency measured to map units) into `build_map_from_plan` and comes out a playable, node-built map; and any picture — a file path or a URL — lands as a finished asset (`import_image_as_patch`/`flat`/`sprite`, or the one-shot `create_texture_from_image`/`create_flat_from_image`/`create_sprite_from_image`, which quantize to the `PLAYPAL` and write `PNAMES`/`TEXTURE1` for you).
+An [MCP](https://modelcontextprotocol.io) server that lets an LLM read, understand and edit Doom WADs over stdio. A session loads an `IWAD` plus read-only `PWAD` layers under one editable working archive, and ~139 tools inspect and change maps, graphics, audio and game definitions — every edit undoable, every result structured JSON, every large file (renders, sounds, uploads) delivered as a localhost `HTTP` URL so nothing big crosses the stdio channel. Two flagship workflows: a hand-drawn floor plan goes through `trace_sketch` (regions, gaps, marks and adjacency measured to map units) into `build_map_from_plan` and comes out a playable, node-built map; and any picture — a file path or a URL — lands as a finished asset (`import_image_as_patch`/`flat`/`sprite`, or the one-shot `create_texture_from_image`/`create_flat_from_image`/`create_sprite_from_image`, which quantize to the `PLAYPAL` and write `PNAMES`/`TEXTURE1` for you).
 
 ## Build and run
 
@@ -56,6 +56,7 @@ The server is the reflex — deterministic tools carrying out formulaic operatio
 - `music` — `D_*` music import (`MUS`/MIDI) and `MIDI` preview.
 - `render` — `render_topdown`, `render_minimap`, the `render_view` column-caster view, and the session's render settings.
 - `defs` — the game thing/special/sector tables, overlaid with DEHACKED/DECORATE/ZScript/MAPINFO definitions; the `uzdoom` engine folds its specials overlay into the Hexen table.
+- `dialogue` — `get_dialogue`/`set_dialogue`: UZDoom NPC conversations as JSON, stored as USDF in the map's `DIALOGUE` lump.
 - `scripts` — read and patch `DEHACKED`/`DECORATE`/`ZSCRIPT` lumps.
 - `inspect` — `diff_wads` between session views or files; `optimize_wad` strips redundant lumps.
 

@@ -26,6 +26,7 @@ pub(crate) mod audio_common;
 pub(crate) mod batch;
 pub(crate) mod convert;
 pub(crate) mod defs;
+pub(crate) mod dialogue;
 pub(crate) mod edit_geometry;
 pub(crate) mod edit_linedefs;
 pub(crate) mod edit_sectors;

@@ -1,0 +1,3 @@
+field	type	default	note
+zceiling	float	-	slope height; used only by three-sided sectors
+zfloor	float	-	slope height; used only by three-sided sectors

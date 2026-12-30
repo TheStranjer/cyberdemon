@@ -252,11 +252,21 @@ src/
   engine/         Engine registry internals (no MCP concerns):
                   `engine/profiles.rs` the static `VANILLA` and `UZDOOM`
                   rows (label, summary, parent, the namespaces and the
-                  capabilities each adds to its parent), with the group's
-                  unit tests in `engine/tests.rs` (the name round-trips
-                  through `parse_named`, the inheritance reads, the
-                  lineage order and its repeat guard, and the profile
-                  table's shape).
+                  capabilities each adds to its parent),
+                  `engine/fields.rs` the UDMF field schema root (the
+                  `FieldDef`/`FieldType` shapes, the embedded
+                  `data/engines/uzdoom/fields_*.tsv` tables behind
+                  `LazyLock`, the lineage-walking `field`/`fields`
+                  lookups and the `user_` field rule) on `fields/value.rs`
+                  (the JSON <-> UDMF text converters `to_udmf`/`to_json`)
+                  with that group's unit tests in `fields/tests.rs` (the
+                  tables parsing sorted and unique, the model-owned names,
+                  both conversion directions per type, the `user_` rule,
+                  the case-insensitive lookup, vanilla's empty tables and
+                  the broken-table report), and `engine/tests.rs` (the
+                  name round-trips through `parse_named`, the inheritance
+                  reads, the lineage order and its repeat guard, and the
+                  profile table's shape).
   render.rs       Rendering core module root: the integer gamma curve
                   (`gamma_table`) and the settings, canvas, lighting, scene
                   and column-caster re-exports.
@@ -1688,6 +1698,11 @@ data/
                   `src/defs/dehacked.rs`; `defs/dehacked_edit.rs` is the
                   line-oriented DeHackEd/BEX patch parser and editor behind
                   the scripts tools.
+  engines/        Per-engine data tables under `data/engines/<name>/`:
+                  `engines/uzdoom/fields_thing.tsv`, `fields_linedef.tsv`
+                  and `fields_vertex.tsv` are the UDMF field schema
+                  tables (`field type default note`, `-` for no default
+                  or note), read by `src/engine/fields.rs`.
   xlat/           TSV translation tables embedded in the binary (each file
                   under the 64 KiB `large_include_file` budget), parsed by
                   `src/wad/map/xlat.rs` on the shared `src/defs/tsv.rs`

@@ -15,7 +15,13 @@
 //! variant, one new profile in [`profiles`] (beside its arm in
 //! [`Engine::profile`]), and its data files under `data/engines/<name>/`.
 //! Tools keep asking [`Engine::supports`] and never name a port.
+//!
+//! [`fields`] is the first thing those data files carry: the typed `UDMF`
+//! field schema per engine and element kind, loaded from
+//! `data/engines/<name>/fields_*.tsv` the way [`crate::defs::registry`]
+//! loads its definition tables.
 
+pub mod fields;
 pub mod profiles;
 
 use alloc::vec::Vec;

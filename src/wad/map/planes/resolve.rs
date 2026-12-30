@@ -19,7 +19,10 @@
 //!    target sector's lines furthest from the line - the largest
 //!    `|(v.y - y) * dx - (v.x - x) * dy|` offset, the first one on a
 //!    tie - at the target's own stored height;
-//! 3. the slope things - a later ticket, the empty `slope_things`;
+//! 3. the slope things: the point-line (9500/9501),
+//!    set-slope (9502/9503) and Vavoom (1500/1501) things in thing
+//!    order, then the vertex heights of the three-line sectors, then
+//!    the copy-plane things (9510/9511) in thing order;
 //! 4. every `Plane_Copy` (special 118) line, in index order: each
 //!    nonzero tag argument names the first sector carrying that tag
 //!    ([`has_tag`]), whose current plane is the source; on a two-sided
@@ -32,6 +35,7 @@
 
 use alloc::vec::Vec;
 
+use super::things;
 use super::{Plane, Surface, sector_plane};
 use crate::wad::map::flags::FlagFamily;
 use crate::wad::map::model::{Linedef, Map};
@@ -87,12 +91,12 @@ pub struct SectorPlanes {
 ///
 /// Every sector starts at its stored plane ([`sector_plane`]: the flat
 /// height, or the `UDMF` equation), then the `Hexen` family's
-/// `Plane_Align` lines run in index order, then the slope-things step
-/// (a later ticket, empty), then the `Plane_Copy` lines in index order,
-/// each step overwriting the earlier ones. A `Doom` family map keeps
-/// its stored planes. Nothing fails: a line with a dangling side,
-/// sector or vertex reference is skipped, and an align line whose three
-/// points turn out collinear leaves its plane alone.
+/// `Plane_Align` lines run in index order, then the slope things, then
+/// the `Plane_Copy` lines in index order, each
+/// step overwriting the earlier ones. A `Doom` family map keeps its
+/// stored planes. Nothing fails: a line with a dangling side, sector or
+/// vertex reference is skipped, and a plane whose three points turn
+/// out collinear leaves its sector's plane alone.
 #[must_use]
 #[inline]
 pub fn resolve_planes(map: &Map) -> Vec<SectorPlanes> {
@@ -106,7 +110,7 @@ pub fn resolve_planes(map: &Map) -> Vec<SectorPlanes> {
         .collect();
     if matches!(map.flag_family(), FlagFamily::Hexen) {
         run_align_lines(map, &mut planes);
-        slope_things(map, &mut planes);
+        things::run(map, &mut planes);
         run_copy_lines(map, &mut planes);
     }
     planes
@@ -128,15 +132,6 @@ fn run_copy_lines(map: &Map, planes: &mut [SectorPlanes]) {
             copy_line(map, planes, line);
         }
     }
-}
-
-/// The engine's slope-things step: the thing-driven slopes the engine
-/// reads from the map's slope-carrying things land here, between the
-/// `Plane_Align` lines and the `Plane_Copy` lines. A later ticket fills
-/// this in; until then the step is empty and changes nothing.
-const fn slope_things(_map: &Map, _planes: &mut [SectorPlanes]) {
-    // A later ticket: the engine's slope things arrive after the align
-    // lines and before the copy lines. Nothing to do yet.
 }
 
 /// One surface alignment of one `Plane_Align` line: the sector whose

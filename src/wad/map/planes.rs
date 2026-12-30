@@ -9,7 +9,8 @@
 //! [`z_at`](Plane::z_at) answer it. [`Plane::flat`] is the horizontal
 //! plane at a height, [`Plane::is_flat`] says whether a plane is one,
 //! and [`Plane::from_points`] derives the plane through three points
-//! that are not collinear in x/y.
+//! that are not collinear in x/y; [`Plane::from_points_16`] does the
+//! same for points whose heights are already 16.16 fixed-point.
 //!
 //! The UDMF side keeps the equations as text in [`Sector::extra`]: the
 //! floor uses `floorplane_a`, `floorplane_b`, `floorplane_c` and
@@ -27,11 +28,13 @@
 //!
 //! The decimal text in and out lives in the private `equation` module;
 //! the per-sector plane resolution - [`resolve_planes`] and its
-//! [`SectorPlanes`] rows - lives in the private `resolve` module, and
-//! the unit tests are in `tests`.
+//! [`SectorPlanes`] rows - lives in the private `resolve` module, the
+//! slope-things step its third stage runs lives in the private `things`
+//! module, and the unit tests are in `tests`.
 
 mod equation;
 mod resolve;
+mod things;
 
 #[cfg(test)]
 mod tests;
@@ -153,6 +156,50 @@ impl Plane {
             .saturating_mul(i128::from(x1))
             .saturating_add(i128::from(b).saturating_mul(i128::from(y1)))
             .saturating_add(i128::from(c).saturating_mul(i128::from(z1)));
+        Ok(Self {
+            a,
+            b,
+            c,
+            d: constant.saturating_neg(),
+        })
+    }
+
+    /// The plane through the three `(x, y, z)` points whose heights
+    /// `z` are 16.16 fixed-point, `x` and `y` whole map units: the
+    /// constructor for readers (the slope-things step reading the
+    /// current planes) that already hold the heights at 16.16 and must
+    /// not round them back to whole units first. The stored
+    /// coefficients keep the whole-unit convention, so
+    /// [`z16_at`](Plane::z16_at) answers the points' heights directly:
+    /// the z coefficient carries the extra [`FRACUNIT`] scaling the
+    /// 16.16 heights imply.
+    ///
+    /// # Errors
+    ///
+    /// As [`Plane::from_points`]: [`CyberError::InvalidArgument`] when
+    /// the three points are collinear in x/y - the plane through them
+    /// would be vertical and answer no height over `(x, y)` - and
+    /// [`CyberError::LimitExceeded`] when a cross-product term or a
+    /// coefficient leaves its range, past any real map's spread.
+    #[inline]
+    pub fn from_points_16(points: &[(i64, i64, i64); 3]) -> Result<Self, CyberError> {
+        let [(x1, y1, z1), (x2, y2, z2), (x3, y3, z3)] = *points;
+        let (dx1, dy1, dz1) = (delta(x2, x1), delta(y2, y1), delta(z2, z1));
+        let (dx2, dy2, dz2) = (delta(x3, x1), delta(y3, y1), delta(z3, z1));
+        let c_wide = cross_term(dx1, dy2, dy1, dx2)?;
+        if c_wide == 0 {
+            return Err(CyberError::InvalidArgument(COLLILINEAR.to_owned()));
+        }
+        let a = coefficient(cross_term(dy1, dz2, dz1, dy2)?)?;
+        let b = coefficient(cross_term(dz1, dx2, dx1, dz2)?)?;
+        let scaled = c_wide
+            .checked_mul(i128::from(FRACUNIT))
+            .ok_or_else(cross_overflow)?;
+        let c = coefficient(scaled)?;
+        let constant = i128::from(a)
+            .saturating_mul(i128::from(x1))
+            .saturating_add(i128::from(b).saturating_mul(i128::from(y1)))
+            .saturating_add(c_wide.saturating_mul(i128::from(z1)));
         Ok(Self {
             a,
             b,

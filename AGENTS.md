@@ -1583,8 +1583,16 @@ src/
                   `ceilingplane_*` keys, `write_plane` emitting the unit
                   normal at nine decimals, `clear_plane` and
                   `sector_plane` - with the decimal text in and out on
-                  `planes/equation.rs` and the unit tests in
-                  `planes/tests.rs`,
+                  `planes/equation.rs`, the per-sector resolution on
+                  `planes/resolve.rs` (`SectorPlanes` and `resolve_planes`:
+                  the engine's order - the stored plane, every
+                  `Plane_Align` line, the empty slope-things step, every
+                  `Plane_Copy` line - on the Hexen family only, never
+                  failing) and the unit tests in `planes/tests.rs` plus
+                  `planes/tests/resolve.rs`; `map/tags.rs` the sector-tag
+                  lookup `has_tag` (the modelled `Sector::tag` or any
+                  number in the quoted, space-separated UDMF `moreids`
+                  text) the copy step and later tickets read,
                   `map/query.rs` + `query/` is the pure filter engine behind
                   `find_elements`: a `Query` (element kind, ANDed field
                   `Filter`s over stored and derived values, an optional

@@ -73,7 +73,8 @@ pub enum FieldType {
     Bool,
     /// A quoted, escaped string.
     String,
-    /// An integer `0xRRGGBB`, rendered decimal.
+    /// An integer `0xRRGGBB`, rendered decimal; the glow color's `-1`
+    /// off value passes through as `-1`.
     Color,
     /// A texture name, quoted like a string.
     Texture,
@@ -159,6 +160,14 @@ const UZDOOM_LINEDEF_TSV: &str = include_str!("../../data/engines/uzdoom/fields_
 /// `data/engines/uzdoom/fields_vertex.tsv`.
 const UZDOOM_VERTEX_TSV: &str = include_str!("../../data/engines/uzdoom/fields_vertex.tsv");
 
+/// The `UZDoom` sidedef field table, compiled into the binary from
+/// `data/engines/uzdoom/fields_sidedef.tsv`.
+const UZDOOM_SIDEDEF_TSV: &str = include_str!("../../data/engines/uzdoom/fields_sidedef.tsv");
+
+/// The `UZDoom` sector field table, compiled into the binary from
+/// `data/engines/uzdoom/fields_sector.tsv`.
+const UZDOOM_SECTOR_TSV: &str = include_str!("../../data/engines/uzdoom/fields_sector.tsv");
+
 /// The parsed [`UZDOOM_THINGS_TSV`], produced on first use. A parse
 /// failure means the compiled-in data is broken: it is kept as an error
 /// string and reported as [`crate::error::CyberError::Internal`] by every
@@ -175,6 +184,16 @@ static UZDOOM_LINEDEF: LazyLock<FieldTable> =
 /// [`UZDOOM_THINGS`].
 static UZDOOM_VERTEX: LazyLock<FieldTable> =
     LazyLock::new(|| parse_field_table("uzdoom vertex fields", UZDOOM_VERTEX_TSV));
+
+/// The parsed [`UZDOOM_SIDEDEF_TSV`], with the same broken-data policy as
+/// [`UZDOOM_THINGS`].
+static UZDOOM_SIDEDEF: LazyLock<FieldTable> =
+    LazyLock::new(|| parse_field_table("uzdoom sidedef fields", UZDOOM_SIDEDEF_TSV));
+
+/// The parsed [`UZDOOM_SECTOR_TSV`], with the same broken-data policy as
+/// [`UZDOOM_THINGS`].
+static UZDOOM_SECTOR: LazyLock<FieldTable> =
+    LazyLock::new(|| parse_field_table("uzdoom sector fields", UZDOOM_SECTOR_TSV));
 
 /// The schema row of field `name` on element kind `kind` for `engine`:
 /// the tables of the engine's [`Engine::lineage`], matched
@@ -229,8 +248,7 @@ pub fn is_user_field(kind: ElementKind, name: &str) -> bool {
 }
 
 /// The embedded table of `engine` for `kind`, `None` when that engine
-/// carries no table for the kind: vanilla carries no fields yet, and
-/// sectors and sidedefs have no table yet either.
+/// carries no table for the kind: vanilla carries no fields yet.
 fn table_for(engine: Engine, kind: ElementKind) -> Option<&'static BTreeMap<String, FieldDef>> {
     match engine {
         Engine::Vanilla => None,
@@ -238,7 +256,8 @@ fn table_for(engine: Engine, kind: ElementKind) -> Option<&'static BTreeMap<Stri
             ElementKind::Things => embedded(&UZDOOM_THINGS, "uzdoom thing fields").ok(),
             ElementKind::Linedefs => embedded(&UZDOOM_LINEDEF, "uzdoom linedef fields").ok(),
             ElementKind::Vertices => embedded(&UZDOOM_VERTEX, "uzdoom vertex fields").ok(),
-            ElementKind::Sectors | ElementKind::Sidedefs => None,
+            ElementKind::Sectors => embedded(&UZDOOM_SECTOR, "uzdoom sector fields").ok(),
+            ElementKind::Sidedefs => embedded(&UZDOOM_SIDEDEF, "uzdoom sidedef fields").ok(),
         },
     }
 }

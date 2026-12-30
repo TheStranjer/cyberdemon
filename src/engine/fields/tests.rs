@@ -6,6 +6,12 @@
 //! no fields; and the lookup ignores case. A broken table is the parse
 //! machinery's [`crate::error::CyberError::Internal`], exercised through
 //! a poisoned cell.
+//!
+//! [`tables`] runs the same table checks over the sidedef and sector
+//! tables, plus the expansion spot-checks, the glow `-1` case, the
+//! 64 KiB budget and the exact row counts.
+
+mod tables;
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -18,7 +24,7 @@ use super::value::{to_json, to_udmf};
 use super::{
     FIELD_FIELDS, FIELD_HEADER, FieldDef, FieldTable, FieldType, USER_PREFIX, UZDOOM_LINEDEF,
     UZDOOM_LINEDEF_TSV, UZDOOM_THINGS, UZDOOM_THINGS_TSV, UZDOOM_VERTEX, UZDOOM_VERTEX_TSV, field,
-    fields, is_user_field, parse_field_table, table_for,
+    fields, is_user_field, parse_field_table,
 };
 use crate::defs::tsv::{Table, embedded};
 use crate::engine::Engine;
@@ -340,14 +346,6 @@ fn vanilla_carries_no_fields() {
             "{kind:?} has no user row either"
         );
     }
-    assert!(
-        table_for(Engine::Uzdoom, ElementKind::Sectors).is_none(),
-        "sectors have no table yet"
-    );
-    assert!(
-        table_for(Engine::Uzdoom, ElementKind::Sidedefs).is_none(),
-        "sidedefs have no table yet"
-    );
 }
 
 #[test]

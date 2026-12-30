@@ -1641,6 +1641,18 @@ src/
                   lookup `has_tag` (the modelled `Sector::tag` or any
                   number in the quoted, space-separated UDMF `moreids`
                   text) the copy step and later tickets read,
+                  `map/floors3d.rs` + `floors3d/tests.rs` the `UZDoom`
+                  3D-floor core: the pure reader resolving the
+                  `Sector_Set3DFloor` (special 160, `Hexen` family
+                  only) line special into per-sector slabs - `slabs`
+                  (one list per sector, highest top first, ties by line
+                  index), `control_sectors`, `is_solid` and the
+                  `openings` gap sweep (solid slabs clamped to the
+                  sector, overlapping merged, empty gaps dropped) over
+                  the `Slab`/`SlabKind`/`SideTexture` rows, with the
+                  tag high byte and legacy line-id forms, the `moreids`
+                  read through `has_tag` and the `Vavoom`
+                  control-sector inversion,
                   `map/query.rs` + `query/` is the pure filter engine behind
                   `find_elements`: a `Query` (element kind, ANDed field
                   `Filter`s over stored and derived values, an optional

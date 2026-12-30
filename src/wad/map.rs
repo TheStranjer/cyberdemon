@@ -39,6 +39,10 @@
 //! ([`planes::read_plane`] and [`planes::write_plane`]) and the per-sector
 //! resolution [`planes::resolve_planes`]. [`tags`] answers the sector-tag
 //! question the resolution's copy step reads ([`tags::has_tag`]).
+//! [`floors3d`] resolves the `UZDoom` 3D-floor line special into the
+//! per-sector slabs landing in the map ([`floors3d::slabs`]), the gaps
+//! they leave ([`floors3d::openings`]) and the sectors controlling them
+//! ([`floors3d::control_sectors`]).
 //! [`features`] holds the pure cores of assembled map structures: [`features::doors`] is the door action table and the
 //! doorway dressing behind the door tools, [`features::place`] the
 //! wall selection, width fit and depth raycast behind their placement,
@@ -93,6 +97,7 @@ pub mod describe;
 pub mod doom;
 pub mod features;
 pub mod flags;
+pub mod floors3d;
 pub mod geometry;
 pub mod hexen;
 pub mod model;

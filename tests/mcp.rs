@@ -52,7 +52,12 @@
 //! `features` with its `features/door`, `features/window`,
 //! `features/switch`, `features/exit`, `features/secret`, `features/light`,
 //! `features/stairs`, `features/lift`, `features/teleporter` and
-//! `features/place` topic tests, the linedef/thing flag-name
+//! `features/place` topic tests, the `floors3d` group's `add_3d_floor`
+//! checks in `floors3d` (the solid slab, the stacked second slab on the
+//! shared tag, the two-target and `moreids` builds, the water defaults,
+//! the refusal and warning catalogue, the untouched map, undo,
+//! `validate_map` health and the vanilla and binary refusals), the
+//! linedef/thing flag-name
 //! glossary guard in `flag_names`, the polygon, segment and ring
 //! primitive single-owner guard in `geom_primitives`, the shared
 //! box-window, tap-blend and
@@ -178,6 +183,9 @@ pub mod fixtures;
 #[cfg(test)]
 #[path = "mcp/flag_names.rs"]
 mod flag_names;
+#[cfg(test)]
+#[path = "mcp/floors3d.rs"]
+mod floors3d;
 #[cfg(test)]
 #[path = "mcp/geom_primitives.rs"]
 mod geom_primitives;

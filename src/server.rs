@@ -52,6 +52,7 @@ impl Cyberdemon {
         router.merge(Self::edit_things_router());
         router.merge(Self::edit_vertices_router());
         router.merge(Self::features_router());
+        router.merge(Self::floors3d_router());
         router.merge(Self::graphics_router());
         router.merge(Self::history_router());
         router.merge(Self::imports_router());

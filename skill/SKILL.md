@@ -187,6 +187,7 @@ know yet.
 | `mark_secret`               | features      | `reference/features.md`    |
 | `place_things`              | features      | `reference/features.md`    |
 | `set_light_effect`          | features      | `reference/features.md`    |
+| `add_3d_floor`              | floors3d      | `reference/3d-floors.md`   |
 | `decode_patch`              | graphics      | `reference/graphics.md`    |
 | `get_flat`                  | graphics      | `reference/graphics.md`    |
 | `get_patch`                 | graphics      | `reference/graphics.md`    |

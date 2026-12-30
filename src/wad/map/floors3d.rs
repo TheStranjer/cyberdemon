@@ -39,8 +39,10 @@ use super::model::{Linedef, Map, Sector, Sidedef};
 use super::tags::has_tag;
 
 /// The `Sector_Set3DFloor` linedef special: a line whose front sector
-/// controls a slab that lands in the tagged target sectors.
-const SET_3D_FLOOR: i32 = 160;
+/// controls a slab that lands in the tagged target sectors. The builder
+/// ([`crate::wad::map::features::floor3d`]) writes this special; the
+/// reader below is the one place its number lives.
+pub const SET_3D_FLOOR: i32 = 160;
 /// The `args[1]` legacy bit: `args[4]` is a line id instead of the
 /// target tag's high byte, and the target tag is `args[0]` alone.
 const LEGACY_LINE_ID: i32 = 8;

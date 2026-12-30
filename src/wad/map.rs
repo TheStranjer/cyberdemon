@@ -52,6 +52,8 @@
 //! lower-facing edge selection and down-wait-up action behind `add_lift`,
 //! [`features::teleport`] the pad and destination squares, destination
 //! things and border actions behind `add_teleporter`,
+//! [`features::floor3d`] the shared tag, control square and
+//! special-160 dressing behind `add_3d_floor`,
 //! [`features::switches`] the switch action table behind
 //! `add_switch`, and [`features::specials`] the secret bit and the light
 //! effect numbers behind `mark_secret` and `set_light_effect`.

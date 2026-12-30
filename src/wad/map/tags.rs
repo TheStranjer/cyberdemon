@@ -9,8 +9,9 @@ use super::model::Sector;
 
 /// The `UDMF` sector field carrying the extra tag numbers. The model
 /// keeps it as its written text in [`Sector::extra`]: a quoted,
-/// space-separated list of numbers such as `"31 42"`.
-const MORE_IDS: &str = "moreids";
+/// space-separated list of numbers such as `"31 42"`. Writers that append
+/// a number to a sector's tags (the 3D-floor builder) share this one key.
+pub const MORE_IDS: &str = "moreids";
 
 /// Whether `sector` carries `tag`: its modelled [`Sector::tag`], or any
 /// number in the `moreids` text field of its `extra`. A `moreids` entry

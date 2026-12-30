@@ -34,6 +34,7 @@ pub(crate) mod edit_things;
 pub(crate) mod edit_vertices;
 pub mod engines;
 pub(crate) mod features;
+pub(crate) mod floors3d;
 pub mod graphics;
 pub(crate) mod imports;
 pub(crate) mod inspect;

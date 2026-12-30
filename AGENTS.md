@@ -572,7 +572,8 @@ src/
                   `tools/edit_things.rs`, `tools/edit_linedefs.rs`,
                   `tools/edit_sidedefs.rs`, `tools/edit_sectors.rs`,
                   `tools/edit_vertices.rs`, `tools/edit_geometry.rs`,
-                  `tools/convert.rs`, `tools/features.rs`, `tools/plan.rs`,
+                  `tools/convert.rs`, `tools/features.rs`,
+                  `tools/floors3d.rs`, `tools/plan.rs`,
                   `tools/sketch.rs`, `tools/graphics.rs`, `tools/imports.rs`,
                   `tools/patches.rs`, `tools/textures.rs`, `tools/themes.rs`,
                   `tools/palette.rs`, `tools/nodes.rs`, `tools/audio.rs`,
@@ -881,6 +882,14 @@ src/
                   `features/tests/specials.rs`,
                   `features/tests/movers.rs` and
                   `features/tests/place.rs`;
+                  `tools/floors3d.rs` is the `floors3d` group: the
+                  `add_3d_floor` tool — the engine guard
+                  (`require_capability(ThreeDFloors)` plus `require_udmf`),
+                  the `kind`/`flags`/`alpha`/`light`/`draw_inside` wire
+                  parsing, the theme dressing defaults and the one
+                  `Session::edit_map` step over
+                  `crate::wad::map::features::floor3d` — with the group's
+                  unit tests in `floors3d/tests.rs`;
                   `tools/inspect.rs`' `diff_wads` resolves side strings
                   ("working", "merged", "base", "layer:N" or an absolute
                   WAD path) onto `crate::wad::diff`, and its `optimize_wad`
@@ -1504,6 +1513,14 @@ src/
                   and `face_room_line` run through them — in
                   `doors/apply.rs`), its tests in `doors/tests.rs` plus
                   `doors/tests/apply.rs` and `doors/tests/specials.rs`,
+                  `map/features/floor3d.rs` the `UZDoom` 3D-floor
+                  builder: the shared-tag resolution with its
+                  `tag`/`moreids` stamps, the control square's
+                  first-free-cell walk outside the map (the column
+                  right of the map, the 32000 wrap and the right
+                  shift), the special-160 dressing with the full tag
+                  in `args[0]` and the `floors3d::slabs` landing
+                  check, with its tests in `floor3d/tests.rs`,
                   `map/features/place.rs` + `place/` the door placement
                   geometry: the boundary selection (`longest_boundary`,
                   `nearest_boundary`) and shared integer helpers in the
@@ -1755,9 +1772,9 @@ tests/
                     fixtures/features.rs (the door-wardrobe `IWAD`);
                     one test module per tool group (server, assets,
                     session, save, batch, defs, engines, lumps, map_edit,
-                    maps, edit_*, features, graphics, imports, inspect,
-                    nodes, palette, patches, plan, playability, query,
-                    render, scripts, sketch, themes, validate) with the
+                    maps, edit_*, features, floors3d, graphics, imports,
+                    inspect, nodes, palette, patches, plan, playability,
+                    query, render, scripts, sketch, themes, validate) with the
                     `lumps` group's shared helpers in `lumps.rs` (the
                     merged-layer and `IWAD`-only clients, the fixture lump
                     sizes, the row, working-name and undo-label readers, the
@@ -1926,8 +1943,13 @@ tests/
                     squares, the `two_way` return leg and the `Hexen` TID
                     threading, with the `place`-shared `reported_things`) and
                     `features/place.rs` (the `place_things` spreads, facings,
-                    shortfall, dry run, undo and refusal catalogue); the
-                    `sketch` group's shared sheet builders in `sketch.rs`
+                    shortfall, dry run, undo and refusal catalogue), the
+                    `floors3d` group's `add_3d_floor` checks in `floors3d.rs`
+                    (the solid slab, the stacked second slab on the shared
+                    tag, the two-target `moreids` build, the water defaults,
+                    the refusal and warning catalogue, the untouched map,
+                    undo, `validate_map` health and the vanilla and binary
+                    refusals); the `sketch` group's shared sheet builders in `sketch.rs`
                     (the paper and pen colours, the bar and cross primitives,
                     the three-room sketch and the two-pen fixture, the `PNG`
                     writer, the trace arguments and the region, point, colour

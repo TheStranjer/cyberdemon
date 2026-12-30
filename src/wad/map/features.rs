@@ -43,11 +43,17 @@
 //! destination things (a `Doom` one found through the tagged
 //! destination sector, a `Hexen` one carrying its own TID) and dresses
 //! the squares' outward-facing borders with it — [`TeleportSpec::two_way`]
-//! running the same pattern back with its own tag/TID. Like the rest of
+//! running the same pattern back with its own tag/TID. [`floor3d`] is
+//! the `UZDoom` 3D-floor builder: [`floor3d::build_floor3d`] settles
+//! the one tag the target sectors share, draws the control sector
+//! outside the map through the overlay engine, dresses its first line
+//! with the `Sector_Set3DFloor` special and verifies the slab landed -
+//! the room's own lines and things are never touched. Like the rest of
 //! [`crate::wad`] this is pure model arithmetic and table lookup: no
 //! sessions, no archives, no MCP.
 
 pub mod doors;
+pub mod floor3d;
 pub mod lift;
 pub mod place;
 pub mod specials;
@@ -59,6 +65,9 @@ pub mod window;
 pub use doors::{
     DoorLineSetup, DoorSides, DoorStyle, DoorTextures, apply_door, door_specials, face_room_line,
     next_free_tag,
+};
+pub use floor3d::{
+    CONTROL_SIZE, Floor3DBuild, Floor3DSpec, FloorFlag, FloorKind, build_floor3d, flag_word,
 };
 pub use lift::{
     LiftBuild, LiftPlatform, LiftSpec, LiftStyle, MIN_LIFT_DROP, build_lift, lift_specials,

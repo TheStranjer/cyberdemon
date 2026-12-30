@@ -20,6 +20,7 @@ pub mod error;
 pub mod fixed;
 pub mod geom;
 pub mod gfx;
+pub mod launcher;
 pub mod music;
 pub mod named;
 pub mod plan;

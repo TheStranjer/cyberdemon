@@ -267,6 +267,27 @@ src/
                   name round-trips through `parse_named`, the inheritance
                   reads, the lineage order and its repeat guard, and the
                   profile table's shape).
+  launcher.rs     External engine launcher core: finding the port's
+                  program (`find_program` over the
+                  `CYBERDEMON_ENGINE_<NAME>` override and the `PATH`
+                  search keyed by `Engine`), the `WorkDir` scratch
+                  directory removed on drop, and the UZDoom base
+                  arguments (`uzdoom_base`). Optional: without a
+                  configured program everything else works; no MCP
+                  surface yet.
+  launcher/       Launcher internals (no MCP concerns):
+                  `launcher/run.rs` the process runner (`RunRequest`,
+                  `RunOutcome`, `run`): spawn with null stdin and
+                  kill-on-drop, both pipes merged in arrival order into
+                  ANSI-stripped output capped at 256 KiB keeping the
+                  first and last halves with a marker line, the hard
+                  timeout and the `stop_when` line trigger both killed
+                  with SIGKILL, then the child reaped; never holds the
+                  session lock, never writes stdout.
+                  `launcher/tests.rs` the pure tests (the variable
+                  names, the search, `uzdoom_base`, `WorkDir`, the cap
+                  and the stripper) plus the `/bin/sh` script process
+                  tests gated on unix.
   render.rs       Rendering core module root: the integer gamma curve
                   (`gamma_table`) and the settings, canvas, lighting, scene
                   and column-caster re-exports.

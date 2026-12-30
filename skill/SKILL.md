@@ -154,6 +154,8 @@ know yet.
 | `get_linedef_specials`      | defs          | `reference/defs.md`        |
 | `get_sector_specials`       | defs          | `reference/defs.md`        |
 | `get_thing_types`           | defs          | `reference/defs.md`        |
+| `get_dialogue`              | dialogue      | `reference/dialogue.md`   |
+| `set_dialogue`              | dialogue      | `reference/dialogue.md`   |
 | `list_engines`              | engines       | `reference/engines.md`     |
 | `set_engine`                | engines       | `reference/engines.md`     |
 | `delete_geometry`           | edit_geometry | `reference/geometry.md`    |

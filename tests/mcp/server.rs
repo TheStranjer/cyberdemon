@@ -97,7 +97,7 @@ mod tests {
     }
 
     /// Every tool the server lists, sorted by name.
-    const EXPECTED_TOOLS: [&str; 137] = [
+    const EXPECTED_TOOLS: [&str; 139] = [
         "add_door",
         "add_exit",
         "add_lift",
@@ -149,6 +149,7 @@ mod tests {
         "get_asset_url",
         "get_blockmap",
         "get_dehacked",
+        "get_dialogue",
         "get_flat",
         "get_linedef_specials",
         "get_lump",
@@ -223,6 +224,7 @@ mod tests {
         "search_lumps",
         "set_active_map",
         "set_asset_capacity",
+        "set_dialogue",
         "set_engine",
         "set_light_effect",
         "set_palette",

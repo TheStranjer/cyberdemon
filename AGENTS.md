@@ -611,8 +611,9 @@ src/
                   `tools/patches.rs`, `tools/textures.rs`, `tools/themes.rs`,
                   `tools/palette.rs`, `tools/nodes.rs`, `tools/audio.rs`,
                   `tools/music.rs`, `tools/render.rs`, `tools/scripts.rs`,
-                  `tools/defs.rs`, `tools/query.rs`, `tools/inspect.rs`,
-                  `tools/validate.rs` and `tools/playability.rs`, plus the
+                  `tools/defs.rs`, `tools/dialogue.rs`, `tools/query.rs`,
+                  `tools/inspect.rs`, `tools/validate.rs` and
+                  `tools/playability.rs`, plus the
                   router-less `tools/audio_common.rs` (the `D_` and `DS`
                   `MediaFamily` rules both media groups import through:
                   the prefix-aware derived lump name, the one undoable
@@ -721,6 +722,19 @@ src/
                   its hint) and `require_udmf` (the `UDMF` format,
                   namespace-read and `Hexen` flag-family shape check) — with
                   the group's unit tests in `engines/tests.rs`,
+                  `tools/dialogue.rs` is the `dialogue` group: the
+                  `[UZDoom]` `get_dialogue`/`set_dialogue` router over
+                  the map's `DIALOGUE` lump — the `USDF` document of
+                  `wad/usdf.rs` read, validated (an empty `actor`, a
+                  choice without `text`, over five arguments and an
+                  out-of-range `nextpage`/`link` refuse with their wire
+                  path) and folded into the lump per the `merge`/
+                  `replace_all` policy, an empty `replace_all` list
+                  removing it, the known-class warning gathered from
+                  the session's custom `DECORATE`/`ZScript`/MAPINFO
+                  sources (skipped when the session defines none) —
+                  with the pure decisions in `dialogue/plan.rs` and the
+                  group's unit tests in `dialogue/tests.rs`,
                   `tools/edit_things.rs` with
                   `edit_things/edit.rs` (the `edit_thing` request, report,
                   flag plan and edit steps, whose unit tests are
@@ -1801,7 +1815,8 @@ tests/
                     node-lump `PWAD` and the conversion-fixture `PWAD`) and
                     fixtures/features.rs (the door-wardrobe `IWAD`);
                     one test module per tool group (server, assets,
-                    session, save, batch, defs, engines, lumps, map_edit,
+                    session, save, batch, defs, dialogue, engines, lumps,
+                    map_edit,
                     maps, edit_*, features, graphics, imports, inspect,
                     nodes, palette, patches, plan, playability, query,
                     render, scripts, sketch, themes, validate) with the

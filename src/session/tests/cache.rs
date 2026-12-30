@@ -5,6 +5,7 @@
 //! and `Debug`.
 
 use super::{add_marker, layer, loaded, lump, marker, name, pwad, tagged};
+use crate::engine::Engine;
 use crate::session::cache::{Key, Slot};
 use crate::session::history::BatchOutcome;
 use crate::session::{LayerRole, Scope, Session, merge};
@@ -290,6 +291,32 @@ fn a_layer_swap_invalidates_the_definitions_too() {
         swapped.thing(9111).is_none(),
         "the vanished base custom is gone"
     );
+}
+
+#[test]
+fn switching_the_engine_drops_the_cached_definitions() {
+    let mut session = Session::default();
+    let vanilla = session.definitions().expect("the tables parse");
+    assert!(
+        vanilla.thing(9025).is_none(),
+        "vanilla knows no UZDoom camera"
+    );
+    assert_eq!(session.definition_count(), 1, "the first read built once");
+    session.set_engine(Engine::Uzdoom);
+    let uzdoom = session.definitions().expect("the fold parses");
+    assert_eq!(
+        session.definition_count(),
+        2,
+        "the engine switch dropped the cached definitions"
+    );
+    assert!(
+        uzdoom.thing(9025).is_some(),
+        "and the fresh read folds the camera in"
+    );
+    session.set_engine(Engine::Vanilla);
+    let back = session.definitions().expect("parses again");
+    assert_eq!(session.definition_count(), 3, "and back again");
+    assert!(back.thing(9025).is_none(), "the camera is gone");
 }
 
 #[test]

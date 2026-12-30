@@ -35,7 +35,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map as JsonMap, Value};
 
+use crate::defs::Definitions;
 use crate::error::CyberError;
+use crate::plan::things::resolve_thing_kind;
 use crate::server::Cyberdemon;
 use crate::session::Session;
 use crate::tools::edit_things::edit::{EditThingParams, edit_run};
@@ -77,6 +79,24 @@ const TYPE_MAX: i32 = 0xFFFF_i32;
 /// The highest value a `Hexen` `u8` script column holds (`u8::MAX`).
 const SCRIPT_MAX: i32 = 0xFF_i32;
 
+/// The `type` parameter's wire form: a doomednum, or a thing name
+/// resolved against the session's definitions.
+#[derive(Clone, Debug, Deserialize, JsonSchema)]
+#[serde(untagged)]
+enum ThingTypeParam {
+    /// The thing type number to add.
+    Type(
+        /// The doomednum.
+        i32,
+    ),
+    /// A definition name to resolve: an exact case-insensitive name,
+    /// else a unique substring; ambiguity refuses with the candidates.
+    Name(
+        /// The name to look up.
+        String,
+    ),
+}
+
 /// Arguments for [`Cyberdemon::add_thing`].
 #[derive(Debug, Deserialize, JsonSchema)]
 struct AddThingParams {
@@ -84,9 +104,10 @@ struct AddThingParams {
     /// active, the merged view's only map when it holds exactly one.
     #[serde(default)]
     map: Option<String>,
-    /// Thing number (`doomednum`), matched against the game's definitions.
+    /// Thing number (`doomednum`) or thing name, matched against the
+    /// session's definitions.
     #[serde(rename = "type")]
-    kind: i32,
+    kind: ThingTypeParam,
     /// `X` coordinate in map units.
     x: i32,
     /// `Y` coordinate in map units.
@@ -268,9 +289,35 @@ fn edit_row(index: usize, spawn: &Thing, family: FlagFamily) -> EditRow {
     }
 }
 
-/// The thing the `add_thing` parameters describe, `family` deciding the
-/// default flags and the name resolution.
-fn new_thing(args: &AddThingParams, family: FlagFamily) -> Result<Thing, CyberError> {
+/// The doomednum to add: the number as given, or a name resolved
+/// against the session's definitions (its refusal an `invalid_argument`
+/// naming the search, like `place_things`).
+///
+/// # Errors
+///
+/// [`CyberError::InvalidArgument`] for a name nothing defines, and
+/// [`CyberError::LimitExceeded`] for a resolved number above the
+/// storable thing-type range.
+fn add_kind(param: &ThingTypeParam, definitions: &Definitions) -> Result<i32, CyberError> {
+    match param.clone() {
+        ThingTypeParam::Type(number) => Ok(number),
+        ThingTypeParam::Name(text) => {
+            let kind = resolve_thing_kind(definitions, &text).map_err(|problem| {
+                CyberError::invalid(&problem).with_hint("get_thing_types with a search term")
+            })?;
+            i32::try_from(kind).map_err(|_error| {
+                CyberError::LimitExceeded(format!(
+                    "thing type {kind} is above the storable thing-type range; use a doomednum \
+                     the game defines"
+                ))
+            })
+        }
+    }
+}
+
+/// The thing the `add_thing` parameters describe at doomednum `kind`,
+/// `family` deciding the default flags.
+fn new_thing(args: &AddThingParams, kind: i32, family: FlagFamily) -> Result<Thing, CyberError> {
     let given = args.flags.clone();
     Ok(Thing {
         tid: args.tid.unwrap_or_default(),
@@ -278,7 +325,7 @@ fn new_thing(args: &AddThingParams, family: FlagFamily) -> Result<Thing, CyberEr
         y: args.y,
         z: args.z.unwrap_or_default(),
         angle: args.angle.unwrap_or_default().rem_euclid(DEGREES),
-        kind: args.kind,
+        kind,
         flags: given.map_or_else(
             || Ok(default_bits(family)),
             |input| input.resolve(FlagKind::Thing, family),
@@ -290,10 +337,10 @@ fn new_thing(args: &AddThingParams, family: FlagFamily) -> Result<Thing, CyberEr
 }
 
 /// `add_thing`'s step: append the described thing and report its row.
-fn add_in_place(map: &mut Map, args: &AddThingParams) -> Result<EditRow, CyberError> {
+fn add_in_place(map: &mut Map, args: &AddThingParams, kind: i32) -> Result<EditRow, CyberError> {
     let family = map.flag_family();
     let format = map.format;
-    let spawn = new_thing(args, family)?;
+    let spawn = new_thing(args, kind, family)?;
     check_doom_plain(family, &spawn)?;
     check_binary_ranges(format, &spawn)?;
     let index = map.things.len();
@@ -301,11 +348,20 @@ fn add_in_place(map: &mut Map, args: &AddThingParams) -> Result<EditRow, CyberEr
     Ok(edit_row(index, &spawn, family))
 }
 
-/// `add_thing`'s work: resolve the map, run the one-step append.
+/// `add_thing`'s work: resolve the type through the session's
+/// definitions, resolve the map, run the one-step append.
+///
+/// # Errors
+///
+/// [`add_kind`]'s refusals for an unresolvable name,
+/// [`common::resolve_map_name`]'s for an unknown map and whatever
+/// [`crate::session::Session::edit_map`] reports.
 fn add_run(session: &mut Session, args: &AddThingParams) -> Result<AddReport, CyberError> {
+    let definitions = session.definitions()?;
+    let kind = add_kind(&args.kind, &definitions)?;
     let name = common::resolve_map_name(session, args.map.as_deref())?;
-    let label = format!("add thing {}", args.kind);
-    let (row, report) = session.edit_map(name, &label, |map| add_in_place(map, args))?;
+    let label = format!("add thing {kind}");
+    let (row, report) = session.edit_map(name, &label, |map| add_in_place(map, args, kind))?;
     Ok(AddReport {
         index: row.index,
         thing: row.detail,
@@ -347,7 +403,7 @@ fn remove_run(session: &mut Session, args: &RemoveThingParams) -> Result<RemoveR
 impl Cyberdemon {
     /// Appends one thing to a map in a single undoable edit.
     #[tool(
-        description = "Adds one thing to a map in a single undoable edit: type (a doomednum - get_thing_types lists the game's numbers and names), x, y and optional angle, flags, and the Hexen-family tid, special and args. Prefer place_things to distribute monsters and items across sectors or areas in one call, or build_map_from_plan whose thing rows stand a whole population in with the map."
+        description = "Adds one thing to a map in a single undoable edit: type (a doomednum or a definition name resolved through the session's definitions - get_thing_types lists the numbers and names), x, y and optional angle, flags, and the Hexen-family tid, special and args. Prefer place_things to distribute monsters and items across sectors or areas in one call, or build_map_from_plan whose thing rows stand a whole population in with the map."
     )]
     fn add_thing(
         &self,

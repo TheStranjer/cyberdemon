@@ -1,0 +1,269 @@
+type	name	sprite	frame	radius	category	flags	game
+118	ZBridge	-	-	32	Bridges	-	zdoom
+888	MBFHelperDog	-	-	12	Monsters	-	zdoom
+1400	SoundSequence0	-	-	16	Sounds	-	zdoom
+1401	SoundSequence1	-	-	16	Sounds	-	zdoom
+1402	SoundSequence2	-	-	16	Sounds	-	zdoom
+1403	SoundSequence3	-	-	16	Sounds	-	zdoom
+1404	SoundSequence4	-	-	16	Sounds	-	zdoom
+1405	SoundSequence5	-	-	16	Sounds	-	zdoom
+1406	SoundSequence6	-	-	16	Sounds	-	zdoom
+1407	SoundSequence7	-	-	16	Sounds	-	zdoom
+1408	SoundSequence8	-	-	16	Sounds	-	zdoom
+1409	SoundSequence9	-	-	16	Sounds	-	zdoom
+1411	SoundSequenceArg	-	-	16	Sounds	-	zdoom
+1500	VavoomFloor	-	-	16	Slopes	-	zdoom
+1501	VavoomCeiling	-	-	16	Slopes	-	zdoom
+1502	VavoomLightWhite	-	-	16	Lights	-	zdoom
+1503	VavoomLightColor	-	-	16	Lights	-	zdoom
+1504	VertexFloorZ	-	-	16	Slopes	-	zdoom
+1505	VertexCeilingZ	-	-	16	Slopes	-	zdoom
+5001	PointPusher	-	-	16	Effects	-	zdoom
+5002	PointPuller	-	-	16	Effects	-	zdoom
+5004	FS_Mapspot	-	-	16	Map Spots	-	zdoom
+5061	InvisibleBridge32	-	-	32	Bridges	-	zdoom
+5064	InvisibleBridge16	-	-	16	Bridges	-	zdoom
+5065	InvisibleBridge8	-	-	8	Bridges	-	zdoom
+9001	MapSpot	-	-	16	Map Spots	-	zdoom
+9013	MapSpotGravity	-	-	16	Map Spots	-	zdoom
+9024	PatrolPoint	-	-	16	Map Spots	-	zdoom
+9025	SecurityCamera	-	-	16	Cameras	-	zdoom
+9026	Spark	-	-	16	Effects	-	zdoom
+9027	RedParticleFountain	-	-	16	Effects	-	zdoom
+9028	GreenParticleFountain	-	-	16	Effects	-	zdoom
+9029	BlueParticleFountain	-	-	16	Effects	-	zdoom
+9030	YellowParticleFountain	-	-	16	Effects	-	zdoom
+9031	PurpleParticleFountain	-	-	16	Effects	-	zdoom
+9032	BlackParticleFountain	-	-	16	Effects	-	zdoom
+9033	WhiteParticleFountain	-	-	16	Effects	-	zdoom
+9037	BetaSkull	-	-	16	Effects	-	zdoom
+9038	ColorSetter	-	-	16	Effects	-	zdoom
+9039	FadeSetter	-	-	16	Effects	-	zdoom
+9040	MapMarker	-	-	16	Map Spots	-	zdoom
+9041	SectorFlagSetter	-	-	16	Effects	-	zdoom
+9043	TeleportDest3	-	-	16	Map Spots	-	zdoom
+9044	TeleportDest2	-	-	16	Map Spots	-	zdoom
+9045	WaterZone	-	-	16	Effects	-	zdoom
+9046	SecretTrigger	-	-	16	Effects	-	zdoom
+9047	PatrolSpecial	-	-	16	Map Spots	-	zdoom
+9048	SoundEnvironment	-	-	16	Sounds	-	zdoom
+9070	InterpolationPoint	-	-	16	Cameras	-	zdoom
+9071	PathFollower	-	-	16	Cameras	-	zdoom
+9072	MovingCamera	-	-	16	Cameras	-	zdoom
+9073	AimingCamera	-	-	16	Cameras	-	zdoom
+9074	ActorMover	-	-	16	Cameras	-	zdoom
+9075	InterpolationSpecial	-	-	16	Cameras	-	zdoom
+9076	HateTarget	-	-	16	Map Spots	-	zdoom
+9077	UpperStackLookOnly	-	-	16	Portals	-	zdoom
+9078	LowerStackLookOnly	-	-	16	Portals	-	zdoom
+9080	SkyViewpoint	-	-	16	Portals	-	zdoom
+9081	SkyPicker	-	-	16	Portals	-	zdoom
+9082	SectorSilencer	-	-	16	Sounds	-	zdoom
+9083	SkyCamCompat	-	-	16	Portals	-	zdoom
+9084	OrthographicCamera	-	-	16	Cameras	-	zdoom
+9200	Decal	-	-	16	Effects	-	zdoom
+9300	PolyAnchor	-	-	16	Polyobjects	-	zdoom
+9301	PolySpawn	-	-	16	Polyobjects	-	zdoom
+9302	PolySpawnCrush	-	-	16	Polyobjects	-	zdoom
+9303	PolySpawnHurt	-	-	16	Polyobjects	-	zdoom
+9500	SlopeFloorPointLine	-	-	16	Slopes	-	zdoom
+9501	SlopeCeilingPointLine	-	-	16	Slopes	-	zdoom
+9502	SetFloorSlope	-	-	16	Slopes	-	zdoom
+9503	SetCeilingSlope	-	-	16	Slopes	-	zdoom
+9510	CopyFloorPlane	-	-	16	Slopes	-	zdoom
+9511	CopyCeilingPlane	-	-	16	Slopes	-	zdoom
+9600	SecActDamageFloor	-	-	16	Sector Actions	-	zdoom
+9601	SecActDamageCeiling	-	-	16	Sector Actions	-	zdoom
+9602	SecActDeathFloor	-	-	16	Sector Actions	-	zdoom
+9603	SecActDeathCeiling	-	-	16	Sector Actions	-	zdoom
+9604	SecActDamage3D	-	-	16	Sector Actions	-	zdoom
+9605	SecActDeath3D	-	-	16	Sector Actions	-	zdoom
+9800	PointLight	-	-	16	Lights	-	zdoom
+9801	PointLightPulse	-	-	16	Lights	-	zdoom
+9802	PointLightFlicker	-	-	16	Lights	-	zdoom
+9803	SectorPointLight	-	-	16	Lights	-	zdoom
+9804	PointLightFlickerRandom	-	-	16	Lights	-	zdoom
+9810	PointLightAdditive	-	-	16	Lights	-	zdoom
+9811	PointLightPulseAdditive	-	-	16	Lights	-	zdoom
+9812	PointLightFlickerAdditive	-	-	16	Lights	-	zdoom
+9813	SectorPointLightAdditive	-	-	16	Lights	-	zdoom
+9814	PointLightFlickerRandomAdditive	-	-	16	Lights	-	zdoom
+9820	PointLightSubtractive	-	-	16	Lights	-	zdoom
+9821	PointLightPulseSubtractive	-	-	16	Lights	-	zdoom
+9822	PointLightFlickerSubtractive	-	-	16	Lights	-	zdoom
+9823	SectorPointLightSubtractive	-	-	16	Lights	-	zdoom
+9824	PointLightFlickerRandomSubtractive	-	-	16	Lights	-	zdoom
+9825	VavoomLight	-	-	16	Lights	-	zdoom
+9830	PointLightAttenuated	-	-	16	Lights	-	zdoom
+9831	PointLightPulseAttenuated	-	-	16	Lights	-	zdoom
+9832	PointLightFlickerAttenuated	-	-	16	Lights	-	zdoom
+9833	SectorPointLightAttenuated	-	-	16	Lights	-	zdoom
+9834	PointLightFlickerRandomAttenuated	-	-	16	Lights	-	zdoom
+9840	SpotLight	-	-	16	Lights	-	zdoom
+9841	SpotLightPulse	-	-	16	Lights	-	zdoom
+9842	SpotLightFlicker	-	-	16	Lights	-	zdoom
+9843	SectorSpotLight	-	-	16	Lights	-	zdoom
+9844	SpotLightFlickerRandom	-	-	16	Lights	-	zdoom
+9850	SpotLightAdditive	-	-	16	Lights	-	zdoom
+9851	SpotLightPulseAdditive	-	-	16	Lights	-	zdoom
+9852	SpotLightFlickerAdditive	-	-	16	Lights	-	zdoom
+9853	SectorSpotLightAdditive	-	-	16	Lights	-	zdoom
+9854	SpotLightFlickerRandomAdditive	-	-	16	Lights	-	zdoom
+9860	SpotLightSubtractive	-	-	16	Lights	-	zdoom
+9861	SpotLightPulseSubtractive	-	-	16	Lights	-	zdoom
+9862	SpotLightFlickerSubtractive	-	-	16	Lights	-	zdoom
+9863	SectorSpotLightSubtractive	-	-	16	Lights	-	zdoom
+9864	SpotLightFlickerRandomSubtractive	-	-	16	Lights	-	zdoom
+9870	SpotLightAttenuated	-	-	16	Lights	-	zdoom
+9871	SpotLightPulseAttenuated	-	-	16	Lights	-	zdoom
+9872	SpotLightFlickerAttenuated	-	-	16	Lights	-	zdoom
+9873	SectorSpotLightAttenuated	-	-	16	Lights	-	zdoom
+9874	SpotLightFlickerRandomAttenuated	-	-	16	Lights	-	zdoom
+9982	SecActEyesAboveC	-	-	16	Sector Actions	-	zdoom
+9983	SecActEyesBelowC	-	-	16	Sector Actions	-	zdoom
+9988	CustomSprite	-	-	16	Effects	-	zdoom
+9989	SecActHitFakeFloor	-	-	16	Sector Actions	-	zdoom
+9990	InvisibleBridge	-	-	32	Bridges	-	zdoom
+9991	CustomBridge	-	-	32	Bridges	-	zdoom
+9992	SecActEyesSurface	-	-	16	Sector Actions	-	zdoom
+9993	SecActEyesDive	-	-	16	Sector Actions	-	zdoom
+9994	SecActUseWall	-	-	16	Sector Actions	-	zdoom
+9995	SecActUse	-	-	16	Sector Actions	-	zdoom
+9996	SecActHitCeil	-	-	16	Sector Actions	-	zdoom
+9997	SecActExit	-	-	16	Sector Actions	-	zdoom
+9998	SecActEnter	-	-	16	Sector Actions	-	zdoom
+9999	SecActHitFloor	-	-	16	Sector Actions	-	zdoom
+14001	AmbientSound1	-	-	16	Sounds	-	zdoom
+14002	AmbientSound2	-	-	16	Sounds	-	zdoom
+14003	AmbientSound3	-	-	16	Sounds	-	zdoom
+14004	AmbientSound4	-	-	16	Sounds	-	zdoom
+14005	AmbientSound5	-	-	16	Sounds	-	zdoom
+14006	AmbientSound6	-	-	16	Sounds	-	zdoom
+14007	AmbientSound7	-	-	16	Sounds	-	zdoom
+14008	AmbientSound8	-	-	16	Sounds	-	zdoom
+14009	AmbientSound9	-	-	16	Sounds	-	zdoom
+14010	AmbientSound10	-	-	16	Sounds	-	zdoom
+14011	AmbientSound11	-	-	16	Sounds	-	zdoom
+14012	AmbientSound12	-	-	16	Sounds	-	zdoom
+14013	AmbientSound13	-	-	16	Sounds	-	zdoom
+14014	AmbientSound14	-	-	16	Sounds	-	zdoom
+14015	AmbientSound15	-	-	16	Sounds	-	zdoom
+14016	AmbientSound16	-	-	16	Sounds	-	zdoom
+14017	AmbientSound17	-	-	16	Sounds	-	zdoom
+14018	AmbientSound18	-	-	16	Sounds	-	zdoom
+14019	AmbientSound19	-	-	16	Sounds	-	zdoom
+14020	AmbientSound20	-	-	16	Sounds	-	zdoom
+14021	AmbientSound21	-	-	16	Sounds	-	zdoom
+14022	AmbientSound22	-	-	16	Sounds	-	zdoom
+14023	AmbientSound23	-	-	16	Sounds	-	zdoom
+14024	AmbientSound24	-	-	16	Sounds	-	zdoom
+14025	AmbientSound25	-	-	16	Sounds	-	zdoom
+14026	AmbientSound26	-	-	16	Sounds	-	zdoom
+14027	AmbientSound27	-	-	16	Sounds	-	zdoom
+14028	AmbientSound28	-	-	16	Sounds	-	zdoom
+14029	AmbientSound29	-	-	16	Sounds	-	zdoom
+14030	AmbientSound30	-	-	16	Sounds	-	zdoom
+14031	AmbientSound31	-	-	16	Sounds	-	zdoom
+14032	AmbientSound32	-	-	16	Sounds	-	zdoom
+14033	AmbientSound33	-	-	16	Sounds	-	zdoom
+14034	AmbientSound34	-	-	16	Sounds	-	zdoom
+14035	AmbientSound35	-	-	16	Sounds	-	zdoom
+14036	AmbientSound36	-	-	16	Sounds	-	zdoom
+14037	AmbientSound37	-	-	16	Sounds	-	zdoom
+14038	AmbientSound38	-	-	16	Sounds	-	zdoom
+14039	AmbientSound39	-	-	16	Sounds	-	zdoom
+14040	AmbientSound40	-	-	16	Sounds	-	zdoom
+14041	AmbientSound41	-	-	16	Sounds	-	zdoom
+14042	AmbientSound42	-	-	16	Sounds	-	zdoom
+14043	AmbientSound43	-	-	16	Sounds	-	zdoom
+14044	AmbientSound44	-	-	16	Sounds	-	zdoom
+14045	AmbientSound45	-	-	16	Sounds	-	zdoom
+14046	AmbientSound46	-	-	16	Sounds	-	zdoom
+14047	AmbientSound47	-	-	16	Sounds	-	zdoom
+14048	AmbientSound48	-	-	16	Sounds	-	zdoom
+14049	AmbientSound49	-	-	16	Sounds	-	zdoom
+14050	AmbientSound50	-	-	16	Sounds	-	zdoom
+14051	AmbientSound51	-	-	16	Sounds	-	zdoom
+14052	AmbientSound52	-	-	16	Sounds	-	zdoom
+14053	AmbientSound53	-	-	16	Sounds	-	zdoom
+14054	AmbientSound54	-	-	16	Sounds	-	zdoom
+14055	AmbientSound55	-	-	16	Sounds	-	zdoom
+14056	AmbientSound56	-	-	16	Sounds	-	zdoom
+14057	AmbientSound57	-	-	16	Sounds	-	zdoom
+14058	AmbientSound58	-	-	16	Sounds	-	zdoom
+14059	AmbientSound59	-	-	16	Sounds	-	zdoom
+14060	AmbientSound60	-	-	16	Sounds	-	zdoom
+14061	AmbientSound61	-	-	16	Sounds	-	zdoom
+14062	AmbientSound62	-	-	16	Sounds	-	zdoom
+14063	AmbientSound63	-	-	16	Sounds	-	zdoom
+14064	AmbientSound64	-	-	16	Sounds	-	zdoom
+14065	AmbientSound	-	-	16	Sounds	-	zdoom
+14066	SoundSequence	-	-	16	Sounds	-	zdoom
+14067	AmbientSoundNoGravity	-	-	16	Sounds	-	zdoom
+14100	MusicChanger0	-	-	16	Sounds	-	zdoom
+14101	MusicChanger1	-	-	16	Sounds	-	zdoom
+14102	MusicChanger2	-	-	16	Sounds	-	zdoom
+14103	MusicChanger3	-	-	16	Sounds	-	zdoom
+14104	MusicChanger4	-	-	16	Sounds	-	zdoom
+14105	MusicChanger5	-	-	16	Sounds	-	zdoom
+14106	MusicChanger6	-	-	16	Sounds	-	zdoom
+14107	MusicChanger7	-	-	16	Sounds	-	zdoom
+14108	MusicChanger8	-	-	16	Sounds	-	zdoom
+14109	MusicChanger9	-	-	16	Sounds	-	zdoom
+14110	MusicChanger10	-	-	16	Sounds	-	zdoom
+14111	MusicChanger11	-	-	16	Sounds	-	zdoom
+14112	MusicChanger12	-	-	16	Sounds	-	zdoom
+14113	MusicChanger13	-	-	16	Sounds	-	zdoom
+14114	MusicChanger14	-	-	16	Sounds	-	zdoom
+14115	MusicChanger15	-	-	16	Sounds	-	zdoom
+14116	MusicChanger16	-	-	16	Sounds	-	zdoom
+14117	MusicChanger17	-	-	16	Sounds	-	zdoom
+14118	MusicChanger18	-	-	16	Sounds	-	zdoom
+14119	MusicChanger19	-	-	16	Sounds	-	zdoom
+14120	MusicChanger20	-	-	16	Sounds	-	zdoom
+14121	MusicChanger21	-	-	16	Sounds	-	zdoom
+14122	MusicChanger22	-	-	16	Sounds	-	zdoom
+14123	MusicChanger23	-	-	16	Sounds	-	zdoom
+14124	MusicChanger24	-	-	16	Sounds	-	zdoom
+14125	MusicChanger25	-	-	16	Sounds	-	zdoom
+14126	MusicChanger26	-	-	16	Sounds	-	zdoom
+14127	MusicChanger27	-	-	16	Sounds	-	zdoom
+14128	MusicChanger28	-	-	16	Sounds	-	zdoom
+14129	MusicChanger29	-	-	16	Sounds	-	zdoom
+14130	MusicChanger30	-	-	16	Sounds	-	zdoom
+14131	MusicChanger31	-	-	16	Sounds	-	zdoom
+14132	MusicChanger32	-	-	16	Sounds	-	zdoom
+14133	MusicChanger33	-	-	16	Sounds	-	zdoom
+14134	MusicChanger34	-	-	16	Sounds	-	zdoom
+14135	MusicChanger35	-	-	16	Sounds	-	zdoom
+14136	MusicChanger36	-	-	16	Sounds	-	zdoom
+14137	MusicChanger37	-	-	16	Sounds	-	zdoom
+14138	MusicChanger38	-	-	16	Sounds	-	zdoom
+14139	MusicChanger39	-	-	16	Sounds	-	zdoom
+14140	MusicChanger40	-	-	16	Sounds	-	zdoom
+14141	MusicChanger41	-	-	16	Sounds	-	zdoom
+14142	MusicChanger42	-	-	16	Sounds	-	zdoom
+14143	MusicChanger43	-	-	16	Sounds	-	zdoom
+14144	MusicChanger44	-	-	16	Sounds	-	zdoom
+14145	MusicChanger45	-	-	16	Sounds	-	zdoom
+14146	MusicChanger46	-	-	16	Sounds	-	zdoom
+14147	MusicChanger47	-	-	16	Sounds	-	zdoom
+14148	MusicChanger48	-	-	16	Sounds	-	zdoom
+14149	MusicChanger49	-	-	16	Sounds	-	zdoom
+14150	MusicChanger50	-	-	16	Sounds	-	zdoom
+14151	MusicChanger51	-	-	16	Sounds	-	zdoom
+14152	MusicChanger52	-	-	16	Sounds	-	zdoom
+14153	MusicChanger53	-	-	16	Sounds	-	zdoom
+14154	MusicChanger54	-	-	16	Sounds	-	zdoom
+14155	MusicChanger55	-	-	16	Sounds	-	zdoom
+14156	MusicChanger56	-	-	16	Sounds	-	zdoom
+14157	MusicChanger57	-	-	16	Sounds	-	zdoom
+14158	MusicChanger58	-	-	16	Sounds	-	zdoom
+14159	MusicChanger59	-	-	16	Sounds	-	zdoom
+14160	MusicChanger60	-	-	16	Sounds	-	zdoom
+14161	MusicChanger61	-	-	16	Sounds	-	zdoom
+14162	MusicChanger62	-	-	16	Sounds	-	zdoom
+14163	MusicChanger63	-	-	16	Sounds	-	zdoom
+14164	MusicChanger64	-	-	16	Sounds	-	zdoom
+14165	MusicChanger	-	-	16	Sounds	-	zdoom
+32000	DoomBuilderCamera	-	-	16	Cameras	-	zdoom

@@ -272,6 +272,7 @@ fn synthesize(edit: &Edit, kind: u32, game: Game, defs: &mut Definitions) {
         hanging: false,
         game: game_label(game).to_owned(),
         source: SOURCE_DEHACKED.to_owned(),
+        engine: None,
     });
 }
 

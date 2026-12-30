@@ -13,7 +13,9 @@ one thing at coordinates you name.
 The `type` field is the thing number (`doomednum`); `get_thing_types`
 (`reference/defs.md`) lists the game's table (numbers, names and what each
 thing is), and `assemble_map include=["things"]` (`reference/maps.md`)
-shows a map's current set with each thing's sector. For `Hexen`-family and
+shows a map's current set with each thing's sector. `add_thing` also
+accepts a definition name in `type` (resolved against the session's
+definitions, like `place_things`' `thing`). For `Hexen`-family and
 `UDMF` maps `tid` is the script id, `special` plus `args` the line-special
 invocation — see `reference/defs.md` for the specials tables.
 
@@ -86,10 +88,13 @@ names (`flag_names`).
 
 Appends one thing and reports its index with the stored fields. `map`
 defaults like every map tool (active map, else the merged view's only
-map). `flags` is the bitset or a list of names; an unknown name fails
-`invalid_argument` listing the valid ones. Out-of-range binary values and
-`Hexen`-only fields on a `Doom`-family map fail `invalid_argument`; an
-unknown map fails `not_found`.
+map). `type` is a doomednum or a definition name — an exact
+case-insensitive name, else a unique substring — resolved through the
+session's definitions; a name nothing defines fails `invalid_argument`
+naming the search. `flags` is the bitset or a list of names; an unknown
+name fails `invalid_argument` listing the valid ones. Out-of-range binary
+values and `Hexen`-only fields on a `Doom`-family map fail
+`invalid_argument`; an unknown map fails `not_found`.
 
 ```json
 call add_thing {"map": "MAP01", "type": 3004, "x": 384, "y": 128,

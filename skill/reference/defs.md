@@ -23,7 +23,11 @@ session fall back to the DOOM II rows, with a warning saying so.
 On top of the game tables, engine overlays live under
 `data/engines/<name>/`: `UZDoom` ships 176 linedef specials (numbers
 9-301 of the ZDoom action set) that fold into the Hexen specials table
-for `uzdoom`-targeting sessions — see `get_linedef_specials` below.
+for `uzdoom`-targeting sessions — see `get_linedef_specials` below — and
+268 placeable things (the ZDoom editor set: slopes, cameras, portals,
+polyobjects, bridges, map spots, effects, sector actions, sounds and
+dynamic lights) that fold into every game's thing table — see
+`get_thing_types` below.
 
 All three tools share the `game` argument: `"doom"`, `"doom2"`,
 `"heretic"` or `"hexen"`, defaulting to the game detected from the
@@ -45,10 +49,17 @@ reports `internal`.
   - `search` — keep rows whose name contains this text, matched
     case-insensitively.
   - `type` — keep exactly this type number. An unknown number returns an
-    empty list, not an error.
+    empty list, not an error — unless another engine's overlay knows it,
+    below.
   - `include_custom` — default `true`: overlay the custom definitions of
     the loaded archives (see "Custom definitions" below). `false` answers
-    from the built-in tables alone.
+    from the built-in tables alone; the engine overlay still folds in.
+  - `engine` (`"vanilla"` or `"uzdoom"`, any case) — the engine the list
+    builds for; defaults to the session's engine (see
+    `reference/engines.md`). `"uzdoom"` folds the 268 UZDoom editor
+    things into the list, and every folded row carries
+    `"engine": "uzdoom"`; the game tables' own rows carry no `engine`
+    key. A number the game's own table carries keeps the game's row.
 - Returns:
 
   ```json
@@ -67,10 +78,22 @@ reports `internal`.
   `count` is the number of things after filtering and `things` is sorted
   by `type` ascending. `source` is `"builtin"`, `"dehacked"`,
   `"decorate"`, `"zscript"` or `"mapinfo"`. `warnings` explains a fallback
-  game and
+  game, a `type` lookup another engine holds, and
   quotes every custom-definition line the parsers refused to read; it is
   empty for a DOOM, DOOM II, Heretic or Hexen session without custom
-  lumps.
+  lumps and a vanilla engine.
+
+  With the default `vanilla` engine, looking up one `type` the engine's
+  table lacks but another engine knows answers the empty list plus a
+  warning naming the engine that holds it:
+
+      thing 9025 is SecurityCamera in UZDoom: call set_engine with "uzdoom", or pass engine: "uzdoom" to get_thing_types
+
+  A number no engine knows stays a plain empty list with no warning, and
+  a listing (no `type`) never warns. `validate_map` reports the same
+  engine hint for an unknown thing (see `reference/validate.md`), and
+  `add_thing` and `place_things` resolve the engine's names through the
+  session's definitions once the session targets the engine.
 - Typical use: looking up spawn numbers when writing `THINGS`, and
   translating a type number found in a map (`{ "type": 3001 }` gives the
   Imp; pair it with the map's game when the row matters).
@@ -79,9 +102,11 @@ reports `internal`.
 
 With `include_custom` left on, `get_thing_types` reads these lumps from
 the merged view (resource layers included) and overlays them on the
-built-in table, in this precedence: **built-in < DEHACKED < DECORATE /
-ZScript (+ MAPINFO)**. Load the archives first (`open_iwad`,
-`merge_wad`) for them to count; nothing is read from disk.
+built-in table and the engine overlay, in this precedence: **built-in <
+engine overlay < DEHACKED < DECORATE / ZScript (+ MAPINFO)** — the
+project's own class wins a number the engine overlay also carries. Load
+the archives first (`open_iwad`, `merge_wad`) for them to count; nothing
+is read from disk.
 
 - Every `DEHACKED` lump: `Thing <n>` blocks (1-based Doom II mobj index),
   read through the same parser as `get_dehacked` (`reference/scripts.md`),

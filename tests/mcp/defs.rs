@@ -1,15 +1,16 @@
 //! The `defs` tool group as seen by a real MCP client: the embedded game
 //! definition tables, the session-detected default game, the filters, the
 //! Boom generalized and sector decodings, the `UZDoom` engine overlay of
-//! the Hexen specials table, and the session custom definitions
-//! (DEHACKED, DECORATE, `ZScript` and MAPINFO).
+//! the Hexen specials table and of every game's thing table, and the
+//! session custom definitions (DEHACKED, DECORATE, `ZScript` and MAPINFO).
 //!
 //! The helpers the tests share live here: the generalized floor value, the
 //! type and special numbers of a report, the single-row and warning lookups
 //! and the client with the custom-definitions PWAD stacked on the fixture
 //! `IWAD`. The tests themselves are split by topic into the `things`,
 //! `custom`, `specials` and `sectors` modules, covering the thing tables with
-//! their filters and the detected default game, the custom definitions joining
+//! their filters, the detected default game and the `UZDoom` thing overlay,
+//! the custom definitions joining
 //! those tables, the linedef special tables with their generalized decoding
 //! and family override, and the sector type tables with their Boom decoding.
 

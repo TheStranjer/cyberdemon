@@ -1,9 +1,12 @@
 //! Session definitions: the built-in game tables overlaid with the custom
 //! thing definitions of the loaded archives.
 //!
-//! [`session_definitions`] starts from [`crate::defs::registry::definitions_for`]
-//! and applies, in precedence order (built-in < DEHACKED < DECORATE/`ZScript`,
-//! with MAPINFO `DoomEdNums` completing the `ZScript` side):
+//! [`session_definitions`] starts from [`crate::defs::engine::definitions_for_engine`]
+//! — the game's tables with the thing rows of every engine in the
+//! session's lineage folded in, the game's own row of a number staying —
+//! and applies, in precedence order (built-in < engine < DEHACKED <
+//! DECORATE/`ZScript`, with MAPINFO `DoomEdNums` completing the
+//! `ZScript` side):
 //!
 //! - [`crate::defs::dehacked`]: every `Thing <n>` block of a patch, read
 //!   through the shared `crate::defs::dehacked_edit::parse`, moves or
@@ -24,9 +27,11 @@
 
 use alloc::collections::BTreeMap;
 
-use crate::defs::registry::{Definitions, definitions_for, game_label};
+use crate::defs::engine::definitions_for_engine;
+use crate::defs::registry::{Definitions, game_label};
 use crate::defs::table::{Category, ThingDef};
 use crate::defs::{decorate, dehacked, mapinfo, zscript};
+use crate::engine::Engine;
 use crate::error::CyberError;
 use crate::wad::game::Game;
 
@@ -290,25 +295,31 @@ impl<'defs> Overlay<'defs> {
             hanging: false,
             game: self.game.to_owned(),
             source: class.source.to_owned(),
+            engine: None,
         };
         self.defs.put_thing(def);
     }
 }
 
-/// The editing definitions for `game`: the built-in tables with the custom
-/// definitions from `texts` overlaid on top.
+/// The editing definitions for `game`: the built-in tables with the
+/// engine overlay rows and the custom definitions from `texts` on top.
 ///
-/// Precedence: built-in < DEHACKED < DECORATE/`ZScript` (+ MAPINFO). The
-/// result's `warnings` carry the built-in fallback notes plus everything the
-/// custom parsers refused to read.
+/// Precedence: built-in < engine overlay < DEHACKED < DECORATE/`ZScript`
+/// (+ MAPINFO). The result's `warnings` carry the built-in fallback notes
+/// plus everything the custom parsers refused to read.
 ///
 /// # Errors
 ///
-/// [`definitions_for`]'s [`CyberError::Internal`] for malformed embedded
-/// data and the DEHACKED patcher's, for a malformed embedded mobj table.
+/// [`definitions_for_engine`]'s [`CyberError::Internal`] for malformed
+/// embedded data and the DEHACKED patcher's, for a malformed embedded
+/// mobj table.
 #[inline]
-pub fn session_definitions(game: Game, texts: &CustomSources) -> Result<Definitions, CyberError> {
-    let mut defs = definitions_for(game)?;
+pub fn session_definitions(
+    game: Game,
+    engine: Engine,
+    texts: &CustomSources,
+) -> Result<Definitions, CyberError> {
+    let mut defs = definitions_for_engine(game, engine)?;
     for text in &texts.dehacked {
         dehacked::apply(text, game, &mut defs)?;
     }
@@ -345,11 +356,13 @@ pub fn session_definitions(game: Game, texts: &CustomSources) -> Result<Definiti
 mod tests {
     use super::{CustomSources, session_definitions};
     use crate::defs::registry::definitions_for;
+    use crate::engine::Engine;
     use crate::wad::game::Game;
 
     /// The definitions for DOOM II overlaid with `texts`.
     fn overlaid(texts: &CustomSources) -> crate::defs::Definitions {
-        session_definitions(Game::Doom2, texts).expect("the embedded tables are valid")
+        session_definitions(Game::Doom2, Engine::Vanilla, texts)
+            .expect("the embedded tables are valid")
     }
 
     /// The built-in DOOM II table without overlays.
@@ -569,7 +582,8 @@ mod tests {
             decorate: vec!["actor Lamp 99999 { radius 6 }".to_owned()],
             ..CustomSources::default()
         };
-        let defs = session_definitions(Game::Strife, &texts).expect("strife falls back");
+        let defs =
+            session_definitions(Game::Strife, Engine::Vanilla, &texts).expect("strife falls back");
         assert!(
             defs.warnings.first().is_some_and(|w| w.contains("DOOM II")),
             "the fallback note stays: {:?}",
@@ -578,6 +592,72 @@ mod tests {
         assert!(
             defs.thing(99_999).is_some(),
             "and the custom thing is there"
+        );
+    }
+
+    #[test]
+    fn vanilla_folds_no_thing_rows() {
+        let defs = overlaid(&CustomSources::default());
+        assert_eq!(
+            defs.things.len(),
+            builtin().things.len(),
+            "the vanilla fold changes nothing"
+        );
+        assert!(
+            defs.thing(9_025).is_none(),
+            "no UZDoom camera under vanilla"
+        );
+        assert!(
+            defs.things.iter().all(|row| row.engine.is_none()),
+            "every row carries no engine"
+        );
+    }
+
+    #[test]
+    fn the_engine_rows_fold_between_the_tables_and_the_customs() {
+        let defs = session_definitions(
+            Game::Doom2,
+            Engine::Uzdoom,
+            &CustomSources {
+                decorate: vec!["actor TicketCam 9025 { radius 40 }".to_owned()],
+                ..CustomSources::default()
+            },
+        )
+        .expect("the fold parses");
+        let camera = defs.thing(9_025).expect("the project class wins 9025");
+        assert_eq!(camera.name, "TicketCam", "the custom class name");
+        assert_eq!(camera.source, "decorate", "the custom source");
+        assert!(
+            camera.engine.is_none(),
+            "the custom row carries no engine stamp"
+        );
+        let light = defs.thing(9_800).expect("an untouched engine row");
+        assert_eq!(light.name, "PointLight", "the engine row stands");
+        assert_eq!(light.engine, Some(Engine::Uzdoom), "and carries its engine");
+        let kinds: Vec<u32> = defs.things.iter().map(|row| row.kind).collect();
+        let mut sorted = kinds.clone();
+        sorted.sort_unstable();
+        assert_eq!(kinds, sorted, "the folded table stays sorted");
+    }
+
+    #[test]
+    fn the_game_row_wins_a_number_the_engine_overlay_also_carries() {
+        let defs = session_definitions(Game::Hexen, Engine::Uzdoom, &CustomSources::default())
+            .expect("the hexen fold parses");
+        let bridge = defs.thing(118).expect("Hexen knows 118");
+        assert_eq!(
+            bridge.name, "Glitter Bridge",
+            "the Hexen row stays over the engine's ZBridge"
+        );
+        assert!(bridge.engine.is_none(), "the game row carries no engine");
+        let doom = session_definitions(Game::Doom2, Engine::Uzdoom, &CustomSources::default())
+            .expect("the doom fold parses");
+        let zbridge = doom.thing(118).expect("Doom takes the engine row");
+        assert_eq!(zbridge.name, "ZBridge", "the Doom table has no 118");
+        assert_eq!(
+            zbridge.engine,
+            Some(Engine::Uzdoom),
+            "the folded row carries its engine"
         );
     }
 }

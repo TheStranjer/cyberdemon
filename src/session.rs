@@ -625,14 +625,18 @@ impl Session {
     }
 
     /// The definitions the session's tools read: the [`Session::effective_game`]
-    /// tables overlaid with the merged view's `DEHACKED`, `DECORATE`,
-    /// `ZScript` and `MAPINFO` customs — one read under one session lock,
-    /// shared by every tool that resolves thing names or describes specials.
+    /// tables with the thing rows of every engine in the [`Session::engine`]
+    /// lineage folded in, then the merged view's `DEHACKED`, `DECORATE`,
+    /// `ZScript` and `MAPINFO` customs overlaid — one read under one
+    /// session lock, shared by every tool that resolves thing names or
+    /// describes specials.
     ///
     /// The result is cached at the same key as [`Session::merged`] (the
-    /// merged view and the detected game are the only inputs), so the
-    /// custom texts are collected and re-parsed once per working revision
-    /// and layer generation, not once per call.
+    /// merged view, the detected game and the session engine are the
+    /// inputs; [`Session::set_engine`] bumps the generation, so an engine
+    /// switch drops the cached definitions), so the custom texts are
+    /// collected and re-parsed once per working revision and layer
+    /// generation, not once per call.
     ///
     /// # Errors
     ///
@@ -647,7 +651,7 @@ impl Session {
             #[cfg(test)]
             self.cache.count_definition_rebuild();
             let (sources, _notes) = self.custom_sources()?;
-            session_definitions(self.effective_game(), &sources)
+            session_definitions(self.effective_game(), self.engine(), &sources)
         })
     }
 

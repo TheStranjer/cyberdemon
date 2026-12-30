@@ -4,14 +4,19 @@
 //! outside every sector.
 //!
 //! The type check uses [`Context::definitions`] - the built-in game table
-//! overlaid with the loaded archives' DEHACKED, DECORATE/`ZScript` and
-//! MAPINFO customs - so a total conversion's own numbers stay quiet.
+//! folded with the session engine's thing rows and the loaded archives'
+//! DEHACKED, DECORATE/`ZScript` and MAPINFO customs - so a total
+//! conversion's own numbers stay quiet. A type the consulted table lacks
+//! but another engine's overlay knows is reported with the engine that
+//! carries it and the `set_engine` call that folds it in.
 
 use alloc::format;
 use alloc::vec;
 use alloc::vec::Vec;
 
 use super::{Context, Issue, Severity, listed};
+use crate::defs::engine_thing_owner;
+use crate::named::Named as _;
 use crate::wad::map::consts::PLAYER1_START;
 use crate::wad::map::geometry::SectorIndex;
 use crate::wad::map::model::Map;
@@ -66,17 +71,33 @@ pub(super) fn unknown_thing_type(map: &Map, context: &Context<'_>) -> Vec<Issue>
             !u32::try_from(placed.kind).is_ok_and(|kind| context.definitions.thing(kind).is_some())
         })
         .map(|(index, placed)| {
-            Issue::new(
-                Severity::Warning,
-                format!(
-                    "thing {index} has type {}, which the session's definitions do not list",
-                    placed.kind,
-                ),
-            )
-            .thing(&[index])
-            .at(placed.x, placed.y)
+            Issue::new(Severity::Warning, unknown_thing_message(index, placed.kind))
+                .thing(&[index])
+                .at(placed.x, placed.y)
         })
         .collect()
+}
+
+/// The [`unknown_thing_type`] message for one thing: the plain refusal,
+/// plus — when another engine's overlay table knows the type — the engine
+/// that carries it and the `set_engine` call that folds its rows in. The
+/// session engine's own rows already stand in the consulted table, so a
+/// found owner is always another engine.
+fn unknown_thing_message(index: usize, kind: i32) -> String {
+    let base =
+        format!("thing {index} has type {kind}, which the session's definitions do not list");
+    let Ok(number) = u32::try_from(kind) else {
+        return base;
+    };
+    match engine_thing_owner(number) {
+        Some((owner, row)) => format!(
+            "{base}; type {number} is {} in {}: call set_engine with \"{}\"",
+            row.name,
+            owner.label(),
+            owner.name()
+        ),
+        None => base,
+    }
 }
 
 /// One sector's bounding box `(min_x, min_y, max_x, max_y)`.
@@ -135,7 +156,8 @@ mod tests {
     use alloc::vec::Vec;
 
     use super::{missing_coop_starts, no_player1_start, thing_outside_map, unknown_thing_type};
-    use crate::defs::definitions_for;
+    use crate::defs::{definitions_for, definitions_for_engine};
+    use crate::engine::Engine;
     use crate::wad::classify::MapFormat;
     use crate::wad::game::Game;
     use crate::wad::map::common::fixtures::{name, room, side, solid_line, vertex};
@@ -261,6 +283,54 @@ mod tests {
         map.things.push(thing_at(-5, 20, 20));
         let more = unknown_thing_type(&map, &context);
         assert_eq!(more.len(), 2, "a negative type cannot be a row");
+    }
+
+    #[test]
+    fn a_type_another_engine_knows_names_that_engine() {
+        let (doom, hexen) = tables();
+        let resources = ResourceIndex::default();
+        let context = Context {
+            definitions: &doom,
+            hexen_specials: &hexen,
+            resources: &resources,
+            sky_flat: crate::wad::map::consts::SKY_FLAT,
+        };
+        let map = map_with(vec![thing_at(1, 64, 64), thing_at(9_025, 10, 10)]);
+        let issues = unknown_thing_type(&map, &context);
+        let issue = issues.first().expect("9025 is no DOOM II type");
+        assert!(
+            issue.message.contains("SecurityCamera")
+                && issue.message.contains("UZDoom")
+                && issue.message.contains("set_engine"),
+            "the message names the engine and the call that folds it in: {}",
+            issue.message
+        );
+        let invented = map_with(vec![thing_at(4_242, 10, 10)]);
+        let plain = unknown_thing_type(&invented, &context);
+        let first = plain.first().expect("one issue");
+        assert!(
+            first.message.ends_with("do not list"),
+            "a type no engine knows keeps the plain message: {}",
+            first.message
+        );
+    }
+
+    #[test]
+    fn an_engine_type_the_session_engine_knows_stays_quiet() {
+        let folded = definitions_for_engine(Game::Doom2, Engine::Uzdoom).expect("the fold builds");
+        let (_, hexen) = tables();
+        let resources = ResourceIndex::default();
+        let context = Context {
+            definitions: &folded,
+            hexen_specials: &hexen,
+            resources: &resources,
+            sky_flat: crate::wad::map::consts::SKY_FLAT,
+        };
+        let map = map_with(vec![thing_at(1, 64, 64), thing_at(9_025, 10, 10)]);
+        assert!(
+            unknown_thing_type(&map, &context).is_empty(),
+            "the uzdoom fold lists the camera"
+        );
     }
 
     /// A closed 128-square room on sector 0 holding `things`, for the

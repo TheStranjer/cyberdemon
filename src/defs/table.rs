@@ -47,6 +47,10 @@ const TARGET_HINTS: &str =
 /// The text used for "no value" in the `target` and `args` columns.
 const COLUMN_NONE: &str = "-";
 
+/// The sprite-column text an engine overlay writes for a thing that
+/// draws as a marker: the row carries no sprite.
+const SPRITE_MARKER: &str = "-";
+
 /// The [`ThingDef::source`] label of rows that come from the embedded tables.
 const SOURCE_BUILTIN: &str = "builtin";
 
@@ -143,6 +147,11 @@ pub struct ThingDef {
     /// `"dehacked"`, `"decorate"` or `"zscript"` for session definitions
     /// overlaid by [`crate::defs::custom`].
     pub source: String,
+    /// The engine whose overlay table the row comes from, `None` for the
+    /// game tables themselves: the engine thing rows
+    /// ([`crate::defs::engine`]) carry their engine, and every other
+    /// table parses without one.
+    pub engine: Option<Engine>,
 }
 
 /// One linedef special from a special table.
@@ -243,6 +252,7 @@ fn parse_thing_row(row: &Row<'_>) -> Result<ThingDef, String> {
         hanging: parse_flags(row, flags)?,
         game: game.to_owned(),
         source: SOURCE_BUILTIN.to_owned(),
+        engine: None,
     })
 }
 
@@ -278,17 +288,21 @@ fn parse_sector_row(row: &Row<'_>) -> Result<SectorTypeDef, String> {
     })
 }
 
-/// Parse the sprite-name column: empty, or exactly four characters.
+/// Parse the sprite-name column: empty, the [`SPRITE_MARKER`] dash an
+/// engine overlay writes for a marker thing, or exactly four characters.
 ///
 /// # Errors
 ///
 /// A `String` naming the line when the name has any other length.
 fn parse_sprite(row: &Row<'_>, text: &str) -> Result<String, String> {
+    if text == SPRITE_MARKER {
+        return Ok(String::new());
+    }
     if text.is_empty() || text.chars().count() == SPRITE_LEN {
         return Ok(text.to_owned());
     }
     Err(row.fail(&format!(
-        "sprite name {text:?} is neither empty nor four characters"
+        "sprite name {text:?} is neither empty, {SPRITE_MARKER:?} nor four characters"
     )))
 }
 

@@ -240,6 +240,23 @@ src/
                   key and value checks, the `Region` lookup and the
                   `set_patch`/`remove_patch` line rewrites), with that
                   module's tests in `defs/dehacked_edit/tests.rs`.
+  engine.rs       Engine registry core module root: the `Engine` and
+                  `Capability` enums (`Named`, serde wire names), the
+                  `EngineProfile` shape and the lineage walk —
+                  `profile`, `label`, `lineage`, `supports`,
+                  `capabilities`, `reads_namespace` — with
+                  `engines_with` answering who carries a capability.
+                  Pure registry: no tool, no session, no archive I/O.
+                  Adding a port later means one `Engine` variant, one
+                  profile and its data files under `data/engines/<name>/`.
+  engine/         Engine registry internals (no MCP concerns):
+                  `engine/profiles.rs` the static `VANILLA` and `UZDOOM`
+                  rows (label, summary, parent, the namespaces and the
+                  capabilities each adds to its parent), with the group's
+                  unit tests in `engine/tests.rs` (the name round-trips
+                  through `parse_named`, the inheritance reads, the
+                  lineage order and its repeat guard, and the profile
+                  table's shape).
   render.rs       Rendering core module root: the integer gamma curve
                   (`gamma_table`) and the settings, canvas, lighting, scene
                   and column-caster re-exports.

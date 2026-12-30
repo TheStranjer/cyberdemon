@@ -44,6 +44,7 @@ impl Cyberdemon {
         router.merge(Self::audio_router());
         router.merge(Self::convert_router());
         router.merge(Self::defs_router());
+        router.merge(Self::engines_router());
         router.merge(Self::edit_geometry_router());
         router.merge(Self::edit_linedefs_router());
         router.merge(Self::edit_sectors_router());
@@ -125,6 +126,7 @@ impl Default for Cyberdemon {
     name = "cyberdemon",
     instructions = "Cyberdemon reads and edits Doom WAD files over MCP: maps, graphics, audio and game definitions, with every edit undoable.
 Start a session with open_iwad (the game data), then new_wad for a fresh project archive or open_wad for an existing file.
+Call set_engine with \"uzdoom\" when the project targets UZDoom; tools marked [UZDoom] need it.
 Prefer high-level tools over element edits: build_map_from_plan compiles a whole playable map from one plan; add_door, add_window, add_stairs, add_lift, add_teleporter, add_switch and add_exit place working features; create_texture_from_image, create_flat_from_image and create_sprite_from_image turn pictures into finished assets; bulk_edit changes many elements at once; place_things populates rooms.
 The element tools (add_linedef, add_sector, add_vertex, edit_thing, ...) are fine control, not first choices.
 For a hand-drawn sketch: trace_sketch measures it (no WAD needed), turn the reported regions and gaps into a plan, build_map_from_plan compiles it, then render_topdown with an underlay draws the picture behind the lines.

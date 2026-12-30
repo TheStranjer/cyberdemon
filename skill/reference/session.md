@@ -178,6 +178,7 @@ batch ends (`reference/batch.md`).
     "working": {"path": "...", "kind": "PWAD", "lumps": 3, "dirty": true},
     "active_map": "MAP01" | null,
     "game": "doom2",
+    "engine": "vanilla",
     "undo": ["build room", "merge_wad extras.wad"],
     "redo": []
   }
@@ -185,8 +186,10 @@ batch ends (`reference/batch.md`).
 
   `layers` numbers every read-only archive from 0 (the IWAD first, then
   each resource in load order) — the indices `scope` names use elsewhere.
-  `undo` and `redo` are label lists oldest first, newest last; `undo`
-  shows what `undo` would take back, newest entry next to go.
+  `engine` is the source port the session builds for (`set_engine`
+  switches it; `reference/engines.md`). `undo` and `redo` are label lists
+  oldest first, newest last; `undo` shows what `undo` would take back,
+  newest entry next to go.
 
 ## `get_wad_info`
 

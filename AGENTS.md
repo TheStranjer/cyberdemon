@@ -429,7 +429,9 @@ src/
                   `Scope` reads, the `analyzed` lump-plus-classification read,
                   the `find`/`find_global` engine lookups, the cached
                   `effective_game`/`custom_sources`/`definitions` reads every
-                  definition-asking tool shares, `Session::edit` and the one
+                  definition-asking tool shares, the session `engine`
+                  (`engine`/`set_engine`) the port-only tools route through,
+                  `Session::edit` and the one
                   batch scope (`Session::begin_batch`/`Session::end_batch`):
                   `LayerRole` (with its `as_str`/`label` words), `Layer` and
                   the one `impl Session` every tool reaches through, its
@@ -666,7 +668,16 @@ src/
                   in `scripts/tests.rs` plus `scripts/tests/dehacked.rs` (the
                   patch pair) and `scripts/tests/text.rs` (the script tools),
                   `tools/defs.rs`, whose custom-definition gathering is the
-                  session's own `custom` module, `tools/edit_things.rs` with
+                  session's own `custom` module,
+                  `tools/engines.rs` is the `engines` group: the
+                  `list_engines`/`set_engine` router beside the engine guard
+                  every port-only tool routes through — `resolve_engine`
+                  (the call's value or the session's), `require_capability`
+                  (the `supports` check, refusing with the carriers named in
+                  its hint) and `require_udmf` (the `UDMF` format,
+                  namespace-read and `Hexen` flag-family shape check) — with
+                  the group's unit tests in `engines/tests.rs`,
+                  `tools/edit_things.rs` with
                   `edit_things/edit.rs` (the `edit_thing` request, report,
                   flag plan and edit steps, whose unit tests are
                   `edit_things/tests.rs`),
@@ -1697,7 +1708,7 @@ tests/
                     node-lump `PWAD` and the conversion-fixture `PWAD`) and
                     fixtures/features.rs (the door-wardrobe `IWAD`);
                     one test module per tool group (server, assets,
-                    session, save, batch, defs, lumps, map_edit,
+                    session, save, batch, defs, engines, lumps, map_edit,
                     maps, edit_*, features, graphics, imports, inspect,
                     nodes, palette, patches, plan, playability, query,
                     render, scripts, sketch, themes, validate) with the
@@ -1816,7 +1827,11 @@ tests/
                     `defs/specials.rs` (the linedef special tables with their
                     generalized decoding and `family` override) and
                     `defs/sectors.rs` (the sector type tables with their Boom
-                    decoding), and the `query` group's shared helpers in
+                    decoding), the `engines` group's tests in `engines.rs`
+                    (the registry listing with its inherited rows, the
+                    vanilla default and switch, the unknown-name refusal, the
+                    survival across an undo and a fresh archive, and the
+                    batch step), and the `query` group's shared helpers in
                     `query.rs` with its tests in `query/find.rs`
                     (`find_elements` with its `within` bounds and refusals),
                     `query/replace_surfaces.rs` (`replace_texture`,

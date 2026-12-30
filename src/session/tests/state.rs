@@ -1,9 +1,11 @@
-//! The rest of the session's state: the active map, the render settings and
-//! the texture theme that ride through an undo and a replaced archive, the
+//! The rest of the session's state: the active map, the render settings,
+//! the texture theme and the engine the session builds for, which ride
+//! through an undo and a replaced archive, the
 //! layer-only view under a working override, what the merged view reflects
 //! and which game the archives identify.
 
 use super::{append_marker, layer, loaded, lump, marker, name, payload, pwad, tagged};
+use crate::engine::Engine;
 use crate::render::{Lighting, RenderSettings};
 use crate::session::{LayerRole, Session, Source};
 use crate::themes::Role;
@@ -95,6 +97,34 @@ fn the_texture_theme_is_session_state_outside_the_history() {
     assert!(
         session.texture_theme().overrides.contains_key(&Role::Wall),
         "the overrides ride along"
+    );
+}
+
+#[test]
+fn a_fresh_session_targets_vanilla() {
+    assert_eq!(
+        Session::default().engine(),
+        Engine::Vanilla,
+        "the registry root is the default"
+    );
+}
+
+#[test]
+fn the_engine_is_session_state_outside_the_history() {
+    let mut session = Session::default();
+    session.set_engine(Engine::Uzdoom);
+    assert_eq!(session.engine(), Engine::Uzdoom, "the set reads back");
+    session
+        .edit("add MARK", append_marker)
+        .expect("an edit to undo");
+    session.undo().expect("undo it");
+    session
+        .replace_working(pwad(vec![lump("PLAYPAL")]), None)
+        .expect("no batch is open");
+    assert_eq!(
+        session.engine(),
+        Engine::Uzdoom,
+        "no edit, undo or new archive touches the engine"
     );
 }
 

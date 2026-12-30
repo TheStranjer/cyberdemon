@@ -3,7 +3,8 @@
 //!
 //! [`describe_session`] folds the live session into [`SessionInfo`]: the
 //! layer stack, the working archive with its path and dirty flag, the active
-//! map, the detected game and both history stacks. [`describe_wad`] folds
+//! map, the detected game, the engine the session builds for and both history
+//! stacks. [`describe_wad`] folds
 //! the merged view an engine would load into [`WadInfo`]: the load-ordered
 //! archive list, every map with the archive its block came from, the
 //! namespace counts and the structural warnings [`crate::wad::classify`]
@@ -17,6 +18,7 @@ use alloc::collections::BTreeMap;
 
 use serde::Serialize;
 
+use crate::engine::Engine;
 use crate::session::{Layer, LayerRole, MergedLump, Session, Source};
 use crate::wad::classify::{Analysis, LumpKind, MapFormat};
 use crate::wad::game::Game;
@@ -77,6 +79,8 @@ pub(super) struct SessionInfo {
     active_map: Option<LumpName>,
     /// The game the session's archives identify.
     game: Game,
+    /// The source port the session builds for.
+    engine: Engine,
     /// Labels of the edits undo would take back, oldest first, newest last.
     undo: Vec<String>,
     /// Labels of the edits redo would replay, oldest first, newest last.
@@ -147,6 +151,7 @@ pub(super) fn describe_session(session: &Session) -> SessionInfo {
         },
         active_map: session.active_map(),
         game: session.game(),
+        engine: session.engine(),
         undo: chronological(session.undo_labels()),
         redo: chronological(session.redo_labels()),
     }

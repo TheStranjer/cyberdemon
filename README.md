@@ -1,6 +1,6 @@
 # Cyberdemon
 
-An [MCP](https://modelcontextprotocol.io) server that lets an LLM read, understand and edit Doom WADs over stdio. A session loads an `IWAD` plus read-only `PWAD` layers under one editable working archive, and ~135 tools inspect and change maps, graphics, audio and game definitions — every edit undoable, every result structured JSON, every large file (renders, sounds, uploads) delivered as a localhost `HTTP` URL so nothing big crosses the stdio channel. Two flagship workflows: a hand-drawn floor plan goes through `trace_sketch` (regions, gaps, marks and adjacency measured to map units) into `build_map_from_plan` and comes out a playable, node-built map; and any picture — a file path or a URL — lands as a finished asset (`import_image_as_patch`/`flat`/`sprite`, or the one-shot `create_texture_from_image`/`create_flat_from_image`/`create_sprite_from_image`, which quantize to the `PLAYPAL` and write `PNAMES`/`TEXTURE1` for you).
+An [MCP](https://modelcontextprotocol.io) server that lets an LLM read, understand and edit Doom WADs over stdio. A session loads an `IWAD` plus read-only `PWAD` layers under one editable working archive, and ~137 tools inspect and change maps, graphics, audio and game definitions — every edit undoable, every result structured JSON, every large file (renders, sounds, uploads) delivered as a localhost `HTTP` URL so nothing big crosses the stdio channel. Two flagship workflows: a hand-drawn floor plan goes through `trace_sketch` (regions, gaps, marks and adjacency measured to map units) into `build_map_from_plan` and comes out a playable, node-built map; and any picture — a file path or a URL — lands as a finished asset (`import_image_as_patch`/`flat`/`sprite`, or the one-shot `create_texture_from_image`/`create_flat_from_image`/`create_sprite_from_image`, which quantize to the `PLAYPAL` and write `PNAMES`/`TEXTURE1` for you).
 
 ## Build and run
 
@@ -28,6 +28,7 @@ The server is the reflex — deterministic tools carrying out formulaic operatio
 - `meta` — server identity (`version`).
 - `assets` — asset origin info, capacity, and one URL for any session resource (`get_asset_url`).
 - `session` — load archives (`open_iwad`, `open_wad`, `new_wad`, `merge_wad`), `save_wad`, `undo`, `redo`, session state.
+- `engines` — `list_engines`/`set_engine`: the source-port registry and the engine the session builds for; port-only tools gate on it.
 - `batch` — `run_batch`: several tool calls as one atomic, single-undo step with `$ref`-chained results.
 - `lumps` — the lump directory: list, search, read, extract, add, import, replace, remove, rename, reorder.
 - `maps` — map blocks: list, summary, assemble, create, copy, rename, remove, active map.

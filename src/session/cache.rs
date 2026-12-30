@@ -168,7 +168,8 @@ impl<T> Eq for Slot<T> {}
 /// with. See the [module](self) documentation.
 #[derive(Default)]
 pub(in crate::session) struct ViewCache {
-    /// Bumped by every base swap and resource push; part of every key.
+    /// Bumped by every base swap, resource push and engine switch; part of
+    /// every key.
     generation: Cell<u64>,
     /// The merged directory: layers in load order plus the working archive.
     pub(in crate::session) merged: Slot<Vec<MergedLump>>,
@@ -202,8 +203,9 @@ impl ViewCache {
         }
     }
 
-    /// Records that the layer stack changed: the generation moves past
-    /// every key built from the old stack and everything cached is dropped.
+    /// Records that a read input changed: the layer stack moved or the
+    /// session's engine switched. The generation moves past every key built
+    /// from the old state and everything cached is dropped.
     pub(in crate::session) fn bump_generation(&self) {
         self.generation.set(self.generation.get().saturating_add(1));
         self.invalidate();

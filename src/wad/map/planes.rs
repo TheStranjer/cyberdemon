@@ -26,9 +26,12 @@
 //! height.
 //!
 //! The decimal text in and out lives in the private `equation` module;
+//! the per-sector plane resolution - [`resolve_planes`] and its
+//! [`SectorPlanes`] rows - lives in the private `resolve` module, and
 //! the unit tests are in `tests`.
 
 mod equation;
+mod resolve;
 
 #[cfg(test)]
 mod tests;
@@ -40,6 +43,8 @@ use alloc::string::String;
 use super::model::Sector;
 use crate::error::CyberError;
 use crate::fixed::{FRACUNIT, div_round, isqrt, narrow_i32, narrow_i64};
+
+pub use resolve::{SectorPlanes, resolve_planes};
 
 /// The `floorplane_a` key: the floor equation's x coefficient.
 const FLOOR_A: &str = "floorplane_a";

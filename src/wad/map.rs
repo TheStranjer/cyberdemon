@@ -35,8 +35,10 @@
 //! the clearance primitives the plan builder's room fills share with the
 //! [`distribute`](placement::distribute) engine behind `place_things`.
 //! [`planes`] is the `UZDoom` sloped-surface core: the integer [`planes::Plane`]
-//! type and the reading and writing of the UDMF plane-equation fields
-//! ([`planes::read_plane`] and [`planes::write_plane`]).
+//! type, the reading and writing of the UDMF plane-equation fields
+//! ([`planes::read_plane`] and [`planes::write_plane`]) and the per-sector
+//! resolution [`planes::resolve_planes`]. [`tags`] answers the sector-tag
+//! question the resolution's copy step reads ([`tags::has_tag`]).
 //! [`features`] holds the pure cores of assembled map structures: [`features::doors`] is the door action table and the
 //! doorway dressing behind the door tools, [`features::place`] the
 //! wall selection, width fit and depth raycast behind their placement,
@@ -105,6 +107,7 @@ pub mod reject;
 pub mod remove;
 pub mod specials;
 pub mod stats;
+pub mod tags;
 pub mod transform;
 pub mod udmf_map;
 pub mod validate;
@@ -120,7 +123,10 @@ pub use nodes::{
     BoundingBox, Child, Node, NodeMagic, NodeSet, NodesFormat, Seg, Subsector, lump_format,
     lump_head, parse_extended_nodes, parse_vanilla_nodes,
 };
-pub use planes::{Plane, Surface, clear_plane, read_plane, sector_plane, write_plane};
+pub use planes::{
+    Plane, SectorPlanes, Surface, clear_plane, read_plane, resolve_planes, sector_plane,
+    write_plane,
+};
 pub use reject::Reject;
 pub use remove::{
     CascadeOptions, Dependents, Removal, RemovalReport, apply_removal, dependents, expand_cascade,

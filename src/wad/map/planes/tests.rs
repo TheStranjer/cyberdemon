@@ -4,7 +4,11 @@
 //! ceiling's down-pointing normal, the three-keys `None`, the
 //! unnormalised equation's engine behaviour, the collinear refusal, the
 //! bad number and the negative coordinates - plus the decimal text in
-//! and out and the two square roots the length measurement rides on.
+//! and out, the two square roots the length measurement rides on, and
+//! `resolve`, which walks the two measured `UZDoom` cases and the align
+//! and copy edge cases through `resolve_planes`.
+
+mod resolve;
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;

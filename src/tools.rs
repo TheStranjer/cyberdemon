@@ -24,6 +24,7 @@ pub(crate) mod assets;
 pub(crate) mod audio;
 pub(crate) mod audio_common;
 pub(crate) mod batch;
+pub(crate) mod cameras;
 pub(crate) mod convert;
 pub(crate) mod defs;
 pub(crate) mod dialogue;

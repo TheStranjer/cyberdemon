@@ -42,6 +42,7 @@ impl Cyberdemon {
         router.merge(Self::assets_router());
         router.merge(Self::batch_router());
         router.merge(Self::audio_router());
+        router.merge(Self::cameras_router());
         router.merge(Self::convert_router());
         router.merge(Self::defs_router());
         router.merge(Self::dialogue_router());

@@ -6,6 +6,8 @@
 //! through the `fixtures` root,
 //! the server tests in `server`, the asset-group tests in `assets`, the
 //! audio-group tests in `audio`, the batch-group tests in `batch`, the
+//! cameras-group tests in `cameras` (the cutscene camera paths, the
+//! carriers, the refusals and the undo), the
 //! shared `BSP` node-record, child-word and vertex-table single-owner guard
 //! in `bsp_records`, the
 //! convert-group helpers in `convert` with its `convert/udmf`,
@@ -133,6 +135,9 @@ mod batch;
 #[cfg(test)]
 #[path = "mcp/bsp_records.rs"]
 mod bsp_records;
+#[cfg(test)]
+#[path = "mcp/cameras.rs"]
+mod cameras;
 #[cfg(test)]
 #[path = "mcp/convert.rs"]
 mod convert;

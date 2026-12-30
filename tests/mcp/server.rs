@@ -97,7 +97,8 @@ mod tests {
     }
 
     /// Every tool the server lists, sorted by name.
-    const EXPECTED_TOOLS: [&str; 140] = [
+    const EXPECTED_TOOLS: [&str; 141] = [
+        "add_camera_path",
         "add_door",
         "add_exit",
         "add_lift",

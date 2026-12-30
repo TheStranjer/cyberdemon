@@ -28,11 +28,13 @@ use crate::named::Named;
 ///
 /// Every port-specific feature is a [`Capability`] a profile carries;
 /// [`Engine::supports`] answers whether an engine has one, walking the
-/// [`Engine::lineage`] its profile inherits.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+/// [`Engine::lineage`] its profile inherits. [`Engine::Vanilla`] is the
+/// [`Default`]: a session that has named no port builds for it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Engine {
     /// Any port: only the features every engine shares.
+    #[default]
     Vanilla,
     /// `UZDoom` and compatible `ZDoom`-family ports.
     Uzdoom,

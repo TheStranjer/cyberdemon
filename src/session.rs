@@ -36,8 +36,9 @@
 //!
 //! Alongside the archives a session carries the client's [`RenderSettings`]
 //! and [`TextureTheme`], the defaults the render and texture tools start
-//! from. They are session state rather than archive state: no edit, undo or
-//! replaced archive changes them.
+//! from, plus the [`Engine`] the port-only tools build for. They are
+//! session state rather than archive state: no edit, undo or replaced
+//! archive changes them.
 //!
 //! Read-only content reaches the working archive through [`cow`]:
 //! [`cow::copy_map_block`] copies one whole map block out of the merged view
@@ -70,6 +71,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::defs::{CustomSources, Definitions, session_definitions};
+use crate::engine::Engine;
 use crate::error::CyberError;
 use crate::render::RenderSettings;
 use crate::session::{
@@ -164,6 +166,9 @@ pub struct Session {
     render: RenderSettings,
     /// Session-level texture theme, never part of the undo history.
     theme: TextureTheme,
+    /// The source port the session builds for, never part of the undo
+    /// history: the `set_engine` tool adopts one.
+    engine: Engine,
     /// The keyed read cache: merged directory, its classification, the
     /// layers-only view and the session definitions, plus the layer
     /// generation they are keyed with. Session machinery, never session
@@ -290,6 +295,29 @@ impl Session {
     #[inline]
     pub const fn texture_theme_mut(&mut self) -> &mut TextureTheme {
         &mut self.theme
+    }
+
+    /// The source port the session builds for (see [`crate::engine::Engine`]).
+    ///
+    /// Defaults to [`Engine::Vanilla`]. Like the texture theme it is
+    /// session state: no edit, undo or archive swap touches it, and the
+    /// port-only tools route through it via their engine guard.
+    #[must_use]
+    #[inline]
+    pub const fn engine(&self) -> Engine {
+        self.engine
+    }
+
+    /// Adopts `engine` as the session's target port (the `set_engine` tool).
+    ///
+    /// Like the texture theme this is session state outside the undo
+    /// history: [`Session::replace_working`] and the history walkers do
+    /// not touch it. Definitions will depend on the engine, so the read
+    /// cache moves past every key the previous engine built.
+    #[inline]
+    pub fn set_engine(&mut self, engine: Engine) {
+        self.engine = engine;
+        self.cache.bump_generation();
     }
 
     /// Adopts a new working archive, forgetting the edit history.

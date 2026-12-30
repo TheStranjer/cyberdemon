@@ -39,6 +39,9 @@
 //! `edit_sectors/create_loop` and `edit_sectors/carve` topic tests, the
 //! `edit_things`-group tests in `edit_things`, the
 //! `edit_vertices`-group tests in `edit_vertices`, the
+//! `engines`-group tests in `engines` (the registry listing, the vanilla
+//! default and its switch, the unknown-name refusal, the survival across
+//! an undo and a fresh archive, and the batch step), the
 //! graphics-group shared helpers in `graphics` with its `graphics/list`,
 //! `graphics/flat_patch` and `graphics/sprites` topic tests,
 //! the imports-group shared helpers in `imports` with its
@@ -163,6 +166,9 @@ mod edit_things;
 #[cfg(test)]
 #[path = "mcp/edit_vertices.rs"]
 mod edit_vertices;
+#[cfg(test)]
+#[path = "mcp/engines.rs"]
+mod engines;
 #[cfg(test)]
 #[path = "mcp/features.rs"]
 mod features;

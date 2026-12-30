@@ -2,9 +2,10 @@
 //! cross-references and size limits the contributor rules promise,
 //! `SKILL.md`'s tool index names exactly the server's tools and routes each
 //! to a reference page that mentions it, every tool and input-schema
-//! property carries a description, every indexed guide is linked from
-//! `SKILL.md`, every
-//! guide's `Tools:` line names real tools the guide also uses, every
+//! property carries a description, every bracketed tool description names a
+//! registered engine label and takes an `engine` parameter, every indexed
+//! guide is linked from `SKILL.md`, every guide's `Tools:` line names real
+//! tools the guide also uses, every
 //! `json plan-example` block in the guides compiles into a playable map,
 //! and every `json recipe` block is a well-formed `run_batch` payload whose
 //! fixture-runnable steps actually succeed on the features fixture session,
@@ -17,6 +18,8 @@ mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
 
+    use cyberdemon::engine::Engine;
+    use cyberdemon::named::Named as _;
     use serde_json::{Value, json};
 
     use crate::fixtures::iwad_features;
@@ -477,6 +480,66 @@ mod tests {
             description_of(tool);
             assert_arguments_described(tool);
         }
+    }
+
+    /// Every registered engine label, from the library's own registry.
+    fn engine_labels() -> Vec<String> {
+        Engine::ALL
+            .iter()
+            .map(|engine| engine.label().to_owned())
+            .collect()
+    }
+
+    /// Requires one listed tool's description to obey the engine-label
+    /// convention: a description starting with `[` names a registered
+    /// engine label followed by `] `, and the tool takes an `engine`
+    /// parameter.
+    fn check_bracket_convention(tool: &rmcp::model::Tool, labels: &[String]) {
+        let Some(description) = tool.description.as_deref() else {
+            return;
+        };
+        let Some(rest) = description.strip_prefix('[') else {
+            return;
+        };
+        let Some((label, _tail)) = rest.split_once("] ") else {
+            panic!(
+                "{}: a bracketed description must name an engine label followed by \"] \": \
+                 {description}",
+                tool.name
+            );
+        };
+        assert!(
+            labels.contains(&label.to_owned()),
+            "{}: the bracket names the unknown engine {label:?}; registered labels: \
+             {labels:?}",
+            tool.name
+        );
+        let schema = serde_json::to_value(&tool.input_schema).expect("a serializable schema");
+        let takes_engine = schema
+            .get("properties")
+            .and_then(Value::as_object)
+            .is_some_and(|properties| properties.contains_key("engine"));
+        assert!(
+            takes_engine,
+            "{}: an engine-only tool takes an engine parameter",
+            tool.name
+        );
+    }
+
+    /// Applies [`check_bracket_convention`] to every listed tool.
+    fn check_every_bracket_convention(listed: &[rmcp::model::Tool], labels: &[String]) {
+        for tool in listed {
+            check_bracket_convention(tool, labels);
+        }
+    }
+
+    #[tokio::test]
+    async fn every_bracketed_description_names_a_registered_engine_and_takes_one() {
+        let client = connect().await;
+        let listed = client.list_all_tools().await.expect("list tools");
+        let labels = engine_labels();
+        assert!(!labels.is_empty(), "the registry names engines");
+        check_every_bracket_convention(&listed, &labels);
     }
 
     #[test]

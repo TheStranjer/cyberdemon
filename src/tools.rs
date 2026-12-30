@@ -11,7 +11,8 @@
 //! (`crate::session::resolve`, `crate::session::palette`) the image tools and
 //! renderers use, `themes`, whose [`themes::theme_texture`]
 //! is how every role-asking tool (drawing, doors, stairs, the plan builder)
-//! resolves its textures, and `query`, whose [`query::replace`] bulk-edit
+//! resolves its textures, `engines`, whose engine guard the engine-only
+//! tool slices are built on, and `query`, whose [`query::replace`] bulk-edit
 //! machinery is public for the same reason as the texture loader:
 //! not-yet-wired crate-private items would not survive the `dead_code`
 //! check until the `replace_*` tool slices build on them. Those two
@@ -31,6 +32,7 @@ pub(crate) mod edit_sectors;
 pub(crate) mod edit_sidedefs;
 pub(crate) mod edit_things;
 pub(crate) mod edit_vertices;
+pub mod engines;
 pub(crate) mod features;
 pub mod graphics;
 pub(crate) mod imports;

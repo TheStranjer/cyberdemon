@@ -420,12 +420,13 @@ fn hexen_things() -> Result<Vec<ThingDef>, CyberError> {
 }
 
 /// The embedded Hexen linedef-special rows, sorted by special number; each
-/// row keeps the argument names from its `args` column.
+/// row keeps the argument names from its `args` column. The engine
+/// overlays fold onto these rows in [`crate::defs::engine`].
 ///
 /// # Errors
 ///
 /// [`embedded`]'s [`CyberError::Internal`] for malformed embedded data.
-fn hexen_specials() -> Result<Vec<SpecialDef>, CyberError> {
+pub(crate) fn hexen_specials() -> Result<Vec<SpecialDef>, CyberError> {
     let mut rows: Vec<SpecialDef> = embedded(&HEXEN_SPECIALS, "hexen special table")?.clone();
     rows.sort_by_key(|row| row.number);
     Ok(rows)

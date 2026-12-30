@@ -12,6 +12,7 @@
 //! data is a build bug, never a panic.
 
 use crate::defs::tsv::{Row, Table};
+use crate::engine::Engine;
 
 /// The header every thing table must carry, column by column.
 const THING_HEADER: [&str; 8] = [
@@ -166,6 +167,11 @@ pub struct SpecialDef {
     pub args: Vec<String>,
     /// The first game that has this special (`"doom"`, `"doom2"`, ...).
     pub game: String,
+    /// The engine whose overlay table the row comes from, `None` for the
+    /// game tables themselves: the engine-special rows
+    /// ([`crate::defs::engine`]) carry their engine, and every other
+    /// table parses without one.
+    pub engine: Option<Engine>,
 }
 
 /// One sector type from a sector table.
@@ -255,6 +261,7 @@ fn parse_special_row(row: &Row<'_>) -> Result<SpecialDef, String> {
         target: parse_target(row, target)?,
         args: parse_args(row, args)?,
         game: game.to_owned(),
+        engine: None,
     })
 }
 

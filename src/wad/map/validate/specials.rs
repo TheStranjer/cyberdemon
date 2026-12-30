@@ -4,16 +4,23 @@
 //!
 //! The `Doom` flag family consults [`Context::definitions`] (the detected
 //! game's table, so generalized Boom specials above `0x2F80` are excused
-//! as a family property); the `Hexen` family consults [`Context::hexen_specials`].
-//! The tag checks are `Doom`-family only: `Hexen` lines trigger through
-//! script arguments instead, and arguments are not validated here.
+//! as a family property); the `Hexen` family consults
+//! [`Context::hexen_specials`], the `Hexen` table overlaid with the
+//! session engine's rows. A special the consulted table lacks but another
+//! engine's overlay knows is reported with the engine that carries it and
+//! the `set_engine` call that folds it in. The tag checks are
+//! `Doom`-family only: `Hexen` lines trigger through script arguments
+//! instead, and arguments are not validated here.
 
 use alloc::collections::BTreeSet;
 use alloc::format;
+use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::{Context, Issue, Severity};
+use crate::defs::engine_special_owner;
 use crate::defs::is_generalized;
+use crate::named::Named as _;
 use crate::wad::map::flags::FlagFamily;
 use crate::wad::map::model::{Linedef, Map};
 
@@ -46,16 +53,39 @@ pub(super) fn unknown_special(map: &Map, context: &Context<'_>) -> Vec<Issue> {
             })
         })
         .map(|(index, line)| {
-            Issue::new(
-                Severity::Warning,
-                format!(
-                    "linedef {index} uses special {}, which its map family does not define",
-                    line.special,
-                ),
-            )
-            .linedef(&[index])
+            Issue::new(Severity::Warning, unknown_message(index, line, doom_family))
+                .linedef(&[index])
         })
         .collect()
+}
+
+/// The [`unknown_special`] message for one line: the plain refusal, plus —
+/// on a `Hexen`-family line whose number another engine's overlay table
+/// knows — the engine that carries it and the `set_engine` call that
+/// folds its rows into [`Context::hexen_specials`]. The session engine's
+/// own rows already stand in the consulted table, so a found owner is
+/// always another engine. `Doom`-family lines never fold the overlay, so
+/// their message stays plain.
+fn unknown_message(index: usize, line: &Linedef, doom_family: bool) -> String {
+    let base = format!(
+        "linedef {index} uses special {}, which its map family does not define",
+        line.special,
+    );
+    let Ok(number) = u32::try_from(line.special) else {
+        return base;
+    };
+    if doom_family {
+        return base;
+    }
+    match engine_special_owner(number) {
+        Some((owner, row)) => format!(
+            "{base}; special {number} is {} in {}: call set_engine with \"{}\"",
+            row.name,
+            owner.label(),
+            owner.name()
+        ),
+        None => base,
+    }
 }
 
 /// `Doom`-family linedefs whose special acts on a tagged sector but carry
@@ -123,7 +153,8 @@ mod tests {
     use alloc::vec::Vec;
 
     use super::{special_without_tag, tag_without_sector, unknown_special};
-    use crate::defs::definitions_for;
+    use crate::defs::{definitions_for, hexen_specials_for};
+    use crate::engine::Engine;
     use crate::wad::classify::MapFormat;
     use crate::wad::game::Game;
     use crate::wad::map::model::{Linedef, Map, Sector, Sidedef, Thing, Vertex};
@@ -264,6 +295,49 @@ mod tests {
             unknown_special(&hexen_gap, &ctx).len(),
             1,
             "104 is a DOOM II row the Hexen table lacks"
+        );
+    }
+
+    #[test]
+    fn an_engine_special_names_the_engine_and_set_engine() {
+        let tables = tables();
+        let ctx = context(&tables);
+        let map = hexen_map(vec![special_line(0, 1, 160, 0)]);
+        let issues = unknown_special(&map, &ctx);
+        let issue = issues.first().expect("160 is not a Hexen row");
+        assert!(
+            issue.message.contains("160")
+                && issue.message.contains("Sector_Set3DFloor")
+                && issue.message.contains("UZDoom")
+                && issue.message.contains("set_engine"),
+            "the message names the number, the row, the engine and the fix: {}",
+            issue.message
+        );
+    }
+
+    #[test]
+    fn the_session_engine_folds_the_special_into_the_consulted_table() {
+        let mut tables = tables();
+        tables.hexen = hexen_specials_for(Engine::Uzdoom).expect("the overlay folds");
+        let ctx = context(&tables);
+        let map = hexen_map(vec![special_line(0, 1, 160, 0)]);
+        assert!(
+            unknown_special(&map, &ctx).is_empty(),
+            "the engine's table holds 160"
+        );
+    }
+
+    #[test]
+    fn the_doom_family_message_stays_plain_for_an_engine_special() {
+        let tables = tables();
+        let ctx = context(&tables);
+        let map = map_with(vec![special_line(0, 1, 160, 0)]);
+        let issues = unknown_special(&map, &ctx);
+        let issue = issues.first().expect("160 is unknown to the Doom table");
+        assert!(
+            !issue.message.contains("set_engine"),
+            "the Doom family never folds the overlay: {}",
+            issue.message
         );
     }
 

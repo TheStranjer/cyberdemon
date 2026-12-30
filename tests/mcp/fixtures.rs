@@ -252,4 +252,5 @@ pub use iwads::{
 pub use nodes::{pwad_conversions, pwad_nodes};
 pub use pwads::{
     not_a_wad, pwad, pwad_custom_defs, pwad_empty_map, pwad_map_formats, pwad_redundant,
+    pwad_zdoom_special,
 };

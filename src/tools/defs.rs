@@ -12,14 +12,16 @@ use serde::{Deserialize, Serialize};
 
 use crate::defs::registry::game_label;
 use crate::defs::{
-    Generalized, SectorDecoded, SectorFamily, SectorFlag, SectorTypeDef, SpecialDef, ThingDef,
-    decode_generalized_linedef, decode_sector_special, definitions_for, is_generalized,
-    session_definitions,
+    Definitions, Generalized, SectorDecoded, SectorFamily, SectorFlag, SectorTypeDef, SpecialDef,
+    ThingDef, decode_generalized_linedef, decode_sector_special, definitions_for,
+    engine_special_owner, hexen_specials_for, is_generalized, session_definitions,
 };
+use crate::engine::Engine;
 use crate::error::CyberError;
 use crate::named::{Named, parse_named};
 use crate::server::Cyberdemon;
 use crate::state::AppState;
+use crate::tools::engines::resolve_engine;
 use crate::tools::reply;
 use crate::wad::game::Game;
 
@@ -134,6 +136,14 @@ struct GetLinedefSpecialsParams {
     /// instead of table rows; other exact numbers filter the table.
     #[serde(default)]
     special: Option<u32>,
+    /// The engine the specials table builds for: `"vanilla"` or
+    /// `"uzdoom"`, matched case-insensitively. Defaults to the session's
+    /// engine (see `set_engine`). Only the Hexen table carries engine
+    /// rows: `"uzdoom"` folds the `UZDoom` specials into it, and a lookup
+    /// the engine's own table lacks but another engine knows warns which
+    /// engine to pass.
+    #[serde(default)]
+    engine: Option<String>,
 }
 
 /// One linedef special as the tool reports it.
@@ -152,6 +162,10 @@ struct SpecialEntry {
     /// The argument names in order (index 0 is `arg1`); empty for the
     /// Doom-family tables and for Hexen specials that take no arguments.
     args: Vec<String>,
+    /// The engine whose overlay table the row comes from (`"uzdoom"`);
+    /// absent for the game tables' own rows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    engine: Option<Engine>,
 }
 
 impl SpecialEntry {
@@ -163,6 +177,7 @@ impl SpecialEntry {
             category: def.category.clone(),
             target: def.target.clone(),
             args: def.args.clone(),
+            engine: def.engine,
         }
     }
 }
@@ -497,15 +512,36 @@ fn thing_types_report(
     })
 }
 
+/// The warning a `special` lookup earns when the table it consults — the
+/// Hexen specials overlaid with the resolved engine's rows — lacks the
+/// number but another engine's overlay knows it: the number, its name,
+/// the engine that carries it and the `engine` value that lists it.
+fn other_engine_note(number: Option<u32>, defs: &Definitions) -> Option<String> {
+    let wanted = number?;
+    if defs.special(wanted).is_some() {
+        return None;
+    }
+    let (owner, row) = engine_special_owner(wanted)?;
+    Some(format!(
+        "special {wanted} is {} in {}: pass engine: \"{}\"",
+        row.name,
+        owner.label(),
+        owner.name()
+    ))
+}
+
 /// `get_linedef_specials`' work: a generalized lookup when the number is
 /// in the generalized range on a DOOM-family table, otherwise the filtered
 /// table rows in ascending special order. The table follows the resolved
-/// game unless `family` overrides it.
+/// game unless `family` overrides it; the Hexen table folds in the rows of
+/// the resolved `engine`, and a lookup that engine's table lacks but
+/// another engine knows warns which engine to pass.
 ///
 /// # Errors
 ///
-/// [`resolve_game`]'s, [`parse_family`]'s and [`specials_table_game`]'s
-/// errors, and [`definitions_for`]'s [`CyberError::Internal`] for malformed
+/// [`resolve_game`]'s, [`parse_family`]'s, [`specials_table_game`]'s and
+/// [`resolve_engine`]'s errors, and [`definitions_for`] or
+/// [`hexen_specials_for`]'s [`CyberError::Internal`] for malformed
 /// embedded data.
 fn linedef_specials_report(
     state: &AppState,
@@ -514,7 +550,13 @@ fn linedef_specials_report(
     let game = resolve_game(state, args.game.as_deref())?;
     let family = args.family.as_deref().map(parse_family).transpose()?;
     let table_game = specials_table_game(game, family)?;
-    let defs = definitions_for(table_game)?;
+    let engine = state.with_session(|session| resolve_engine(session, args.engine.as_deref()))?;
+    let hexen_table = table_game == Game::Hexen;
+    let defs = if hexen_table {
+        hexen_specials_for(engine)?
+    } else {
+        definitions_for(table_game)?
+    };
     let generalized = generalized_for(table_game, args.special);
     let specials: Vec<SpecialEntry> = if generalized.is_some() {
         Vec::new()
@@ -528,8 +570,14 @@ fn linedef_specials_report(
             .collect()
     };
     let count = specials.len();
+    let engine_note = if hexen_table {
+        other_engine_note(args.special, &defs)
+    } else {
+        None
+    };
     let mut warnings = defs.warnings;
     warnings.extend(family_note(game, family));
+    warnings.extend(engine_note);
     Ok(LinedefSpecialsReport {
         game,
         count,
@@ -588,7 +636,7 @@ impl Cyberdemon {
 
     /// Lists the linedef specials known for a game, decoding Boom generalized values.
     #[tool(
-        description = "Lists the game's special-table linedef actions sorted by special number: number, name, category, what the action targets and (Hexen family) its argument names, from the tables embedded in the server. game and family select the table and search filters names. Read it before writing a special with edit_linedef so the number means what you think."
+        description = "Lists the game's special-table linedef actions sorted by special number: number, name, category, what the action targets and (Hexen family) its argument names and the engine a row comes from, from the tables embedded in the server. game and family select the table and search filters names; engine selects the engine overlay of the Hexen table (\"uzdoom\" folds the UZDoom specials in). Read it before writing a special with edit_linedef so the number means what you think."
     )]
     fn get_linedef_specials(
         &self,
@@ -612,10 +660,11 @@ impl Cyberdemon {
 #[cfg(test)]
 mod tests {
     use super::{
-        detected_game, family_note, is_doom_family, parse_family, parse_game, sector_family,
-        specials_table_game,
+        detected_game, family_note, is_doom_family, other_engine_note, parse_family, parse_game,
+        sector_family, specials_table_game,
     };
-    use crate::defs::SectorFamily;
+    use crate::defs::{SectorFamily, definitions_for, hexen_specials_for};
+    use crate::engine::Engine;
     use crate::state::AppState;
     use crate::wad::game::Game;
 
@@ -762,6 +811,41 @@ mod tests {
         assert!(
             family_note(Game::Doom2, Some(false)).is_none(),
             "family doom is the DOOM-family default"
+        );
+    }
+
+    #[test]
+    fn the_engine_note_names_the_engine_holding_a_missing_special() {
+        let hexen = definitions_for(Game::Hexen).expect("the embedded table is valid");
+        let note = other_engine_note(Some(160), &hexen).expect("UZDoom knows 160");
+        assert_eq!(
+            note, "special 160 is Sector_Set3DFloor in UZDoom: pass engine: \"uzdoom\"",
+            "the note names the number, the row, the engine and the parameter"
+        );
+        assert!(
+            other_engine_note(Some(13), &hexen).is_none(),
+            "a Hexen row needs no note"
+        );
+        assert!(
+            other_engine_note(None, &hexen).is_none(),
+            "a listing looks nothing up"
+        );
+        assert!(
+            other_engine_note(Some(4321), &hexen).is_none(),
+            "no engine knows an invented number"
+        );
+    }
+
+    #[test]
+    fn the_folded_overlay_table_answers_without_a_note() {
+        let uzdoom = hexen_specials_for(Engine::Uzdoom).expect("the overlay folds");
+        assert!(
+            other_engine_note(Some(160), &uzdoom).is_none(),
+            "the engine's own table holds the row"
+        );
+        assert!(
+            other_engine_note(Some(4321), &uzdoom).is_none(),
+            "an invented number stays silent for every engine"
         );
     }
 }
